@@ -1,0 +1,900 @@
+openapi: 3.0.3
+info:
+  title: Relais Diaspora API
+  version: 1.0.0
+  description: >
+    Contrat REST pour la gestion des missions (courses, services, maisons vides, construction),
+    offres, étapes et preuves, chat filtré anti-contacts, audio LiveKit sans numéro,
+    paiement séquestre idempotent en FCFA (XOF) et arbitrage des litiges.
+servers:
+  - url: http://localhost:8080/api
+    description: Environnement local / Docker Compose (derrière Nginx + WAF ModSecurity)
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Auth
+    description: Authentification et profil (sans exposition de coordonnées personnelles)
+  - name: Missions
+    description: Création, consultation, offres, étapes et preuves des 4 types de missions
+  - name: Communication
+    description: Chat filtré anti-contacts et jeton audio LiveKit sans numéro
+  - name: Payments
+    description: Paiement séquestre en FCFA, double confirmation, idempotence et webhooks
+  - name: Disputes
+    description: Ouverture et résolution des litiges par un responsable
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Authentifier un utilisateur
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: "client.diaspora@exemple.org"
+              password: "MotDePasseSecurise123!"
+      responses:
+        '200':
+          description: Connexion réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Identifiants invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /missions:
+    get:
+      tags: [Missions]
+      summary: Lister les missions accessibles selon le rôle de l'utilisateur
+      parameters:
+        - in: query
+          name: status
+          schema:
+            $ref: '#/components/schemas/MissionStatus'
+        - in: query
+          name: mission_type
+          schema:
+            $ref: '#/components/schemas/MissionType'
+      responses:
+        '200':
+          description: Liste des missions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Mission'
+    post:
+      tags: [Missions]
+      summary: Créer une mission (courses, services, maisons vides, construction)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMissionRequest'
+            examples:
+              courses:
+                summary: Mission courses (ERRANDS)
+                value:
+                  mission_type: "ERRANDS"
+                  title: "Achat et remise fournitures médicales"
+                  description: "Achat en pharmacie agréée et remise contre code à usage unique."
+                  amount_xof: 45000
+                  type_payload:
+                    city: "Lomé"
+                    items_summary: "Tensiomètre et pansements"
+              construction:
+                summary: Mission suivi construction (CONSTRUCTION)
+                value:
+                  mission_type: "CONSTRUCTION"
+                  title: "Vérification élévation murs et ferraillage"
+                  description: "Photos horodatées de chaque étape de chantier."
+                  amount_xof: 350000
+                  type_payload:
+                    site_zone: "Agoè"
+                    milestone_count: 3
+      responses:
+        '201':
+          description: Mission créée (statut DRAFT ou PUBLISHED)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionResponse'
+        '422':
+          description: Données invalides ou montant hors limites
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /missions/{missionId}:
+    get:
+      tags: [Missions]
+      summary: Consulter le détail d'une mission
+      parameters:
+        - $ref: '#/components/parameters/MissionIdParam'
+      responses:
+        '200':
+          description: Détail de la mission
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionResponse'
+        '403':
+          description: Accès interdit à cette mission
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Mission introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /missions/{missionId}/offers:
+    post:
+      tags: [Missions]
+      summary: Soumettre une offre de prestation sur une mission publiée
+      parameters:
+        - $ref: '#/components/parameters/MissionIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOfferRequest'
+            example:
+              proposed_amount_xof: 42000
+              estimated_days: 2
+              comment: "Disponible dès demain matin avec rapport photo."
+      responses:
+        '201':
+          description: Offre enregistrée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferResponse'
+        '422':
+          description: Offre invalide ou mission non ouverte aux offres
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /missions/{missionId}/offers/{offerId}/accept:
+    post:
+      tags: [Missions]
+      summary: Accepter une offre et initier le blocage du paiement en séquestre
+      parameters:
+        - $ref: '#/components/parameters/MissionIdParam'
+        - name: offerId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      responses:
+        '200':
+          description: Offre acceptée et séquestre initialisé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EscrowPaymentResponse'
+        '409':
+          description: Conflit d'état ou clé d'idempotence déjà utilisée avec une autre charge utile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /missions/{missionId}/steps/{stepId}/proofs:
+    post:
+      tags: [Missions]
+      summary: Déposer une preuve photo liée à une étape de mission
+      parameters:
+        - $ref: '#/components/parameters/MissionIdParam'
+        - name: stepId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [proof]
+              properties:
+                proof:
+                  type: string
+                  format: binary
+                  description: Fichier image (JPEG/PNG/WEBP) stocké sur disque privé
+                handover_code:
+                  type: string
+                  description: Code de remise à usage unique (optionnel selon l'étape)
+      responses:
+        '201':
+          description: Preuve enregistrée et étape mise à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StepProofResponse'
+        '422':
+          description: Fichier ou code de remise invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /missions/{missionId}/messages:
+    post:
+      tags: [Communication]
+      summary: Envoyer un message soumis au filtre anti-contacts côté serveur
+      parameters:
+        - $ref: '#/components/parameters/MissionIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+            example:
+              body: "J'ai terminé la visite du terrain et ajouté les photos de l'étape 1."
+      responses:
+        '201':
+          description: Message validé et diffusé via Laravel Reverb
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '422':
+          description: Message bloqué par le filtre anti-contacts (numéro, e-mail, lien, ruse) ou compte restreint
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockedMessageResponse'
+
+  /missions/{missionId}/calls/token:
+    post:
+      tags: [Communication]
+      summary: Obtenir un jeton temporaire d'appel audio LiveKit sans exposer de numéro
+      parameters:
+        - $ref: '#/components/parameters/MissionIdParam'
+      responses:
+        '200':
+          description: Jeton audio généré sans aucun numéro de téléphone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallTokenResponse'
+        '403':
+          description: Utilisateur non autorisé pour cette mission
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /missions/{missionId}/payments/confirm:
+    post:
+      tags: [Payments]
+      summary: Enregistrer la confirmation (client ou prestataire) sur le paiement séquestre de façon idempotente
+      parameters:
+        - $ref: '#/components/parameters/MissionIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmPaymentRequest'
+            example:
+              note: "Étapes vérifiées et preuves conformes."
+      responses:
+        '200':
+          description: Confirmation enregistrée ou réponse idempotente retournée sans double effet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EscrowPaymentResponse'
+        '409':
+          description: Transition d'état interdite ou litige actif bloquant la clôture directe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /webhooks/payment:
+    post:
+      tags: [Payments]
+      summary: Réception sécurisée et idempotente d'un événement de paiement (HMAC + horodatage)
+      security: []
+      parameters:
+        - in: header
+          name: X-Signature-HMAC
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: X-Timestamp
+          required: true
+          schema:
+            type: string
+            description: Horodatage ISO-8601 ou epoch pour vérifier la fraîcheur (anti-rejeu)
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentWebhookRequest'
+            example:
+              escrow_payment_id: "550e8400-e29b-41d4-a716-446655440010"
+              mission_id: "550e8400-e29b-41d4-a716-446655440001"
+              event_type: "RELEASE"
+              amount_xof: 42000
+              provider_ref: "SIM-PSP-987654"
+      responses:
+        '200':
+          description: Événement traité ou déjà journalisé (idempotent)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookAckResponse'
+        '401':
+          description: Signature HMAC invalide ou horodatage expiré
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /missions/{missionId}/disputes:
+    post:
+      tags: [Disputes]
+      summary: Ouvrir un litige sur une mission
+      parameters:
+        - $ref: '#/components/parameters/MissionIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpenDisputeRequest'
+            example:
+              reason: "La preuve photo ne correspond pas à l'état du bien."
+      responses:
+        '201':
+          description: Litige ouvert et paiement placé en observation / arbitrage
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeResponse'
+
+  /disputes/{disputeId}/resolve:
+    post:
+      tags: [Disputes]
+      summary: Clôturer un litige par décision d'un responsable (libération ou remboursement)
+      parameters:
+        - name: disputeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolveDisputeRequest'
+            example:
+              decision: "RELEASE"
+              resolution_summary: "Preuves validées après vérification des clichés ; libération au prestataire."
+      responses:
+        '200':
+          description: Décision appliquée de manière idempotente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT_or_Token
+
+  parameters:
+    MissionIdParam:
+      name: missionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKeyHeader:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Clé unique empêchant le double effet lors d'un double clic ou d'un rejeu
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+
+  schemas:
+    UserRole:
+      type: string
+      enum: [CLIENT, PROVIDER, ADMIN]
+
+    MissionType:
+      type: string
+      enum: [ERRANDS, SERVICES, VACANT_HOME, CONSTRUCTION]
+
+    MissionStatus:
+      type: string
+      enum:
+        - DRAFT
+        - PUBLISHED
+        - IN_PROGRESS
+        - PROOF_SUBMITTED
+        - DISPUTED
+        - VALIDATED
+        - CLOSED
+
+    EscrowStatus:
+      type: string
+      enum:
+        - PENDING_HOLD
+        - HELD
+        - RELEASE_PENDING
+        - RELEASED
+        - REFUNDED
+        - CLOSED
+
+    PaymentEventType:
+      type: string
+      enum:
+        - HOLD
+        - CONFIRM_CLIENT
+        - CONFIRM_PROVIDER
+        - RELEASE
+        - REFUND
+        - DISPUTE_DECISION
+
+    DisputeDecision:
+      type: string
+      enum: [RELEASE, REFUND]
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          type: object
+          required: [id, display_name, role, is_restricted]
+          properties:
+            id:
+              type: string
+              format: uuid
+            display_name:
+              type: string
+            role:
+              $ref: '#/components/schemas/UserRole'
+            is_restricted:
+              type: boolean
+
+    CreateMissionRequest:
+      type: object
+      required: [mission_type, title, description, amount_xof]
+      properties:
+        mission_type:
+          $ref: '#/components/schemas/MissionType'
+        title:
+          type: string
+          minLength: 3
+          maxLength: 160
+        description:
+          type: string
+          minLength: 10
+        amount_xof:
+          type: integer
+          format: int64
+          minimum: 500
+          description: Montant entier en FCFA (XOF)
+        type_payload:
+          type: object
+          additionalProperties: true
+          description: Champs spécifiques selon le type de mission (courses, services, maisons vides, construction)
+
+    Mission:
+      type: object
+      required: [id, client_id, mission_type, title, description, status, amount_xof, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        client_id:
+          type: string
+          format: uuid
+        accepted_offer_id:
+          type: string
+          format: uuid
+          nullable: true
+        mission_type:
+          $ref: '#/components/schemas/MissionType'
+        title:
+          type: string
+        description:
+          type: string
+        type_payload:
+          type: object
+          additionalProperties: true
+          nullable: true
+        status:
+          $ref: '#/components/schemas/MissionStatus'
+        amount_xof:
+          type: integer
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+
+    MissionResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Mission'
+
+    CreateOfferRequest:
+      type: object
+      required: [proposed_amount_xof, estimated_days]
+      properties:
+        proposed_amount_xof:
+          type: integer
+          format: int64
+          minimum: 500
+        estimated_days:
+          type: integer
+          minimum: 1
+        comment:
+          type: string
+          maxLength: 1000
+
+    Offer:
+      type: object
+      required: [id, mission_id, provider_id, proposed_amount_xof, estimated_days, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        mission_id:
+          type: string
+          format: uuid
+        provider_id:
+          type: string
+          format: uuid
+        proposed_amount_xof:
+          type: integer
+          format: int64
+        estimated_days:
+          type: integer
+        status:
+          type: string
+          enum: [PENDING, ACCEPTED, REJECTED]
+        comment:
+          type: string
+          nullable: true
+
+    OfferResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Offer'
+
+    StepProofResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id, step_id, uploaded_by, mime_type, created_at]
+          properties:
+            id:
+              type: string
+              format: uuid
+            step_id:
+              type: string
+              format: uuid
+            uploaded_by:
+              type: string
+              format: uuid
+            mime_type:
+              type: string
+            created_at:
+              type: string
+              format: date-time
+
+    SendMessageRequest:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 2000
+
+    Message:
+      type: object
+      required: [id, mission_id, sender_id, body, is_blocked, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        mission_id:
+          type: string
+          format: uuid
+        sender_id:
+          type: string
+          format: uuid
+        body:
+          type: string
+        is_blocked:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+
+    MessageResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Message'
+
+    BlockedMessageResponse:
+      type: object
+      required: [message, code, block_reason, strike_count, is_restricted]
+      properties:
+        message:
+          type: string
+          example: "Message bloqué : partage de coordonnées ou tentative de contournement détecté."
+        code:
+          type: string
+          example: "CONTACT_FILTER_BLOCKED"
+        block_reason:
+          type: string
+          enum: [PHONE, EMAIL, LINK, SOCIAL, EVASION]
+        strike_count:
+          type: integer
+        is_restricted:
+          type: boolean
+
+    CallTokenResponse:
+      type: object
+      required: [room_name, livekit_token, livekit_url, expires_at]
+      properties:
+        room_name:
+          type: string
+          example: "mission_550e8400-e29b-41d4-a716-446655440001"
+        livekit_token:
+          type: string
+        livekit_url:
+          type: string
+          format: uri
+        expires_at:
+          type: string
+          format: date-time
+
+    ConfirmPaymentRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 500
+
+    PaymentTransaction:
+      type: object
+      required: [id, escrow_payment_id, idempotency_key, event_type, amount_xof, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        escrow_payment_id:
+          type: string
+          format: uuid
+        idempotency_key:
+          type: string
+        event_type:
+          $ref: '#/components/schemas/PaymentEventType'
+        amount_xof:
+          type: integer
+          format: int64
+        provider_ref:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    EscrowPayment:
+      type: object
+      required:
+        - id
+        - mission_id
+        - status
+        - amount_xof
+        - client_confirmed
+        - provider_confirmed
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        mission_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/EscrowStatus'
+        amount_xof:
+          type: integer
+          format: int64
+        client_confirmed:
+          type: boolean
+        provider_confirmed:
+          type: boolean
+        transactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentTransaction'
+        updated_at:
+          type: string
+          format: date-time
+
+    EscrowPaymentResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/EscrowPayment'
+
+    PaymentWebhookRequest:
+      type: object
+      required: [escrow_payment_id, mission_id, event_type, amount_xof, provider_ref]
+      properties:
+        escrow_payment_id:
+          type: string
+          format: uuid
+        mission_id:
+          type: string
+          format: uuid
+        event_type:
+          $ref: '#/components/schemas/PaymentEventType'
+        amount_xof:
+          type: integer
+          format: int64
+        provider_ref:
+          type: string
+
+    WebhookAckResponse:
+      type: object
+      required: [acknowledged, idempotent_replay, escrow_status]
+      properties:
+        acknowledged:
+          type: boolean
+          example: true
+        idempotent_replay:
+          type: boolean
+          example: false
+        escrow_status:
+          $ref: '#/components/schemas/EscrowStatus'
+
+    OpenDisputeRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 10
+          maxLength: 2000
+
+    ResolveDisputeRequest:
+      type: object
+      required: [decision, resolution_summary]
+      properties:
+        decision:
+          $ref: '#/components/schemas/DisputeDecision'
+        resolution_summary:
+          type: string
+          minLength: 10
+          maxLength: 2000
+
+    Dispute:
+      type: object
+      required: [id, mission_id, opened_by, reason, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        mission_id:
+          type: string
+          format: uuid
+        opened_by:
+          type: string
+          format: uuid
+        resolver_id:
+          type: string
+          format: uuid
+          nullable: true
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [OPEN, RESOLVED_RELEASE, RESOLVED_REFUND]
+        resolution_summary:
+          type: string
+          nullable: true
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    DisputeResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Dispute'
+
+    ErrorResponse:
+      type: object
+      required: [message, code]
+      properties:
+        message:
+          type: string
+        code:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
