@@ -1,0 +1,134 @@
+services:
+  waf:
+    image: owasp/modsecurity-crs:nginx-alpine
+    container_name: diaspora_waf
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      - PARANOIA=1
+      - ANOMALY_INBOUND=5
+      - ANOMALY_OUTBOUND=4
+      - BACKEND=http://api:80
+    depends_on:
+      - api
+    networks:
+      - edge
+      - app
+
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: diaspora_livekit
+    restart: unless-stopped
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+    environment:
+      - LIVEKIT_KEYS=${LIVEKIT_API_KEY}:${LIVEKIT_API_SECRET}
+    networks:
+      - edge
+      - app
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: diaspora_api
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/var/www/html
+      - private_proofs:/var/www/html/storage/app/private
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - app
+      - data
+
+  reverb:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: diaspora_reverb
+    restart: unless-stopped
+    command: php artisan reverb:start --host=0.0.0.0 --port=8081
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/var/www/html
+    depends_on:
+      - api
+      - redis
+    networks:
+      - app
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: diaspora_worker
+    restart: unless-stopped
+    command: php artisan queue:work redis --sleep=3 --tries=3
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/var/www/html
+      - private_proofs:/var/www/html/storage/app/private
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - app
+      - data
+
+  redis:
+    image: redis:7-alpine
+    container_name: diaspora_redis
+    restart: unless-stopped
+    networks:
+      - app
+      - data
+
+  postgres:
+    image: postgres:18-alpine
+    container_name: diaspora_postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=${DB_DATABASE}
+      - POSTGRES_USER=${DB_USERNAME}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - data
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: diaspora_frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8080/api
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - edge
+
+networks:
+  edge:
+    driver: bridge
+  app:
+    driver: bridge
+  data:
+    driver: bridge
+    internal: true
+
+volumes:
+  pgdata:
+  private_proofs:
