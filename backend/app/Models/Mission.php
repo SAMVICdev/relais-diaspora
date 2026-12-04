@@ -85,6 +85,14 @@ class Mission extends Model
     }
 
     /**
+     * @return BelongsTo<Offer, $this>
+     */
+    public function acceptedOffer(): BelongsTo
+    {
+        return $this->belongsTo(Offer::class, 'accepted_offer_id');
+    }
+
+    /**
      * @return HasMany<Dispute, $this>
      */
     public function disputes(): HasMany

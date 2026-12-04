@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
 class EscrowPayment extends Model
 {
@@ -44,6 +45,38 @@ class EscrowPayment extends Model
     public function mission(): BelongsTo
     {
         return $this->belongsTo(Mission::class);
+    }
+
+    /**
+     * @return HasOneThrough<User, Mission, $this>
+     */
+    public function client(): HasOneThrough
+    {
+        return $this->hasOneThrough(
+            User::class,
+            Mission::class,
+            'id',
+            'id',
+            'mission_id',
+            'client_id',
+        );
+    }
+
+    /**
+     * @return HasOneThrough<User, Offer, $this>
+     */
+    public function provider(): HasOneThrough
+    {
+        return $this->hasOneThrough(
+            User::class,
+            Offer::class,
+            'mission_id',
+            'id',
+            'mission_id',
+            'provider_id',
+        )->whereRaw(
+            'offers.id = (select accepted_offer_id from missions where missions.id = escrow_payments.mission_id)',
+        );
     }
 
     /**
