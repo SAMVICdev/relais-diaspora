@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import AuthenticatedWorkspace from './AuthenticatedWorkspace.tsx'
 import DemoWorkspace from './DemoWorkspace.tsx'
+import { ErrorPage } from './ErrorPages.tsx'
 import './App.css'
 
 type AuthMode = 'login' | 'register'
@@ -117,6 +118,7 @@ function App() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
+  const [serverUnreachable, setServerUnreachable] = useState(false)
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -126,6 +128,16 @@ function App() {
 
   const isRegistering = mode === 'register'
   const isProviderRegistration = isRegistering && accountType === 'provider'
+
+  if (serverUnreachable) {
+    return (
+      <ErrorPage
+        variant="offline"
+        onRetry={() => setServerUnreachable(false)}
+        onDemo={() => setIsDemoMode(true)}
+      />
+    )
+  }
 
   if (isDemoMode) {
     return <DemoWorkspace onExit={() => setIsDemoMode(false)} />
@@ -254,6 +266,10 @@ function App() {
       sessionStorage.setItem('relais-diaspora-user', JSON.stringify(authenticatedUser))
       setAuthSession({ user: authenticatedUser, token: payload.data.token })
     } catch (error) {
+      if (error instanceof TypeError) {
+        setServerUnreachable(true)
+        return
+      }
       setErrorMessage(
         error instanceof Error
           ? error.message
