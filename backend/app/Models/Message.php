@@ -24,9 +24,6 @@ class Message extends Model
         'block_reason',
     ];
 
-    /**
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [

@@ -36,3 +36,19 @@ it('bloque les reseaux sociaux et tentatives d evasion', function (): void {
         ->and($service->detectBlockReason('Mon numero est neuf zero un deux trois quatre cinq six'))
         ->toBe(ContactBlockReason::EVASION);
 });
+
+it('autorise les montants et references de commande sans bloquer les numeros de contact', function (): void {
+    $service = new ContactFilterService;
+
+    expect($service->detectBlockReason('Le prix est 12000 FCFA et la commande est 12345.'))
+        ->toBeNull()
+        ->and($service->detectBlockReason('Le budget est 45000 XOF, livraison sous 3 jours.'))
+        ->toBeNull()
+        ->and($service->detectBlockReason('Appelle-moi au 90 12 34 56'))
+        ->toBe(ContactBlockReason::PHONE);
+});
+
+it('n interprete pas les petites quantites ecrites en toutes lettres comme un contact', function (): void {
+    expect((new ContactFilterService)->detectBlockReason('Apporte trois articles et quatre bouteilles.'))
+        ->toBeNull();
+});

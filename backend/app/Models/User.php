@@ -13,6 +13,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * @property UserRole $role
+ * @property string|null $provider_status
+ * @property bool $is_restricted
+ * @property int $strike_count
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -29,6 +35,8 @@ class User extends Authenticatable
         'role',
         'strike_count',
         'is_restricted',
+        'id_document_path',
+        'provider_status',
     ];
 
     /**
@@ -37,11 +45,11 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'name',
+        'email',
+        'id_document_path',
     ];
 
-    /**
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [

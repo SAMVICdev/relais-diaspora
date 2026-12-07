@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'payment_webhook' => [
+        'secret' => env('PAYMENT_WEBHOOK_SECRET'),
+    ],
+
+    'livekit' => [
+        'api_key' => env('LIVEKIT_API_KEY'),
+        'api_secret' => env('LIVEKIT_API_SECRET'),
+        'url' => env('LIVEKIT_URL', 'ws://localhost:7880'),
+    ],
+
 ];

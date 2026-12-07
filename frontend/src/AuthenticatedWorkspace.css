@@ -1,0 +1,264 @@
+.account-workspace {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 36px 0 24px;
+  color: #18352d;
+}
+
+.account-header,
+.workspace-panel-heading,
+.mission-open,
+.offer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.account-header {
+  margin-bottom: 24px;
+  padding: 24px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgb(19 53 43 / 8%);
+}
+
+.account-header h1,
+.workspace-panel h2 {
+  margin: 4px 0 8px;
+}
+
+.account-header p {
+  margin: 0;
+  color: #60736d;
+}
+
+.workspace-eyebrow {
+  margin: 0;
+  color: #087354;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.workspace-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.workspace-panel {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #e3ebe7;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgb(19 53 43 / 5%);
+}
+
+.workspace-panel-heading {
+  margin-bottom: 18px;
+}
+
+.mission-list {
+  display: grid;
+  gap: 12px;
+}
+
+.mission-card {
+  padding: 16px;
+  border: 1px solid #e5ece8;
+  border-radius: 14px;
+  background: #fbfdfc;
+}
+
+.mission-open {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  flex-wrap: wrap;
+}
+
+.mission-open strong {
+  flex: 1 1 100%;
+  font-size: 1rem;
+}
+
+.mission-open > span:last-child {
+  color: #65756f;
+  font-size: 0.82rem;
+}
+
+.mission-status {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #eaf5ef;
+  color: #087354;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.workspace-form,
+.inline-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.inline-form {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  align-items: end;
+}
+
+.workspace-form label,
+.inline-form label {
+  display: grid;
+  gap: 6px;
+  color: #3e554d;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.workspace-form input,
+.workspace-form select,
+.workspace-form textarea,
+.inline-form input {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #d6e1db;
+  border-radius: 9px;
+  background: #fff;
+  color: #18352d;
+  font: inherit;
+}
+
+.workspace-form textarea {
+  resize: vertical;
+}
+
+.workspace-primary,
+.workspace-secondary {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.workspace-primary {
+  background: #087354;
+  color: #fff;
+}
+
+.workspace-secondary {
+  border: 1px solid #cbd9d1;
+  background: #fff;
+  color: #214b3e;
+}
+
+.workspace-primary:disabled,
+.workspace-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.offer-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e5ece8;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+
+.mission-detail {
+  margin-top: 20px;
+}
+
+.mission-detail > p {
+  line-height: 1.6;
+}
+
+.mission-meta,
+.workspace-empty,
+.workspace-footer {
+  color: #66766f;
+  font-size: 0.85rem;
+}
+
+.mission-actions {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 16px 0;
+  border-top: 1px solid #e5ece8;
+  border-bottom: 1px solid #e5ece8;
+}
+
+.conversation-panel {
+  margin-top: 22px;
+}
+
+.conversation-messages {
+  display: grid;
+  gap: 8px;
+  max-height: 280px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f4f8f5;
+}
+
+.conversation-messages p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.workspace-alert,
+.workspace-notice {
+  padding: 12px 16px;
+  border-radius: 10px;
+}
+
+.workspace-alert {
+  background: #fff1ed;
+  color: #a53d2b;
+}
+
+.workspace-notice {
+  background: #eaf5ef;
+  color: #087354;
+}
+
+.workspace-footer {
+  padding: 22px 4px;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .account-workspace {
+    width: min(100% - 20px, 560px);
+    padding-top: 12px;
+  }
+
+  .workspace-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .account-header,
+  .workspace-panel {
+    padding: 18px;
+  }
+
+  .account-header {
+    align-items: flex-start;
+  }
+}

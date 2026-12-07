@@ -26,9 +26,6 @@ class EscrowPayment extends Model
         'provider_confirmed',
     ];
 
-    /**
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [

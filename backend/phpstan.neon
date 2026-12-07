@@ -6,3 +6,4 @@ parameters:
         - app
         - routes
     level: 5
+    parseModelCastsMethod: true

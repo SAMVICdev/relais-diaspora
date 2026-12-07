@@ -73,5 +73,6 @@ it('libere les fonds uniquement apres double confirmation client et prestataire'
     $afterProvider = $service->confirmRelease($afterClient, 'provider', 'idem-provider-002');
     expect($afterProvider->client_confirmed)->toBeTrue()
         ->and($afterProvider->provider_confirmed)->toBeTrue()
-        ->and($afterProvider->status)->toBe(EscrowStatus::RELEASED);
+        ->and($afterProvider->status)->toBe(EscrowStatus::RELEASE_PENDING)
+        ->and(PaymentTransaction::query()->where('event_type', PaymentEventType::RELEASE)->exists())->toBeFalse();
 });

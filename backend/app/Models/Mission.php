@@ -25,15 +25,13 @@ class Mission extends Model
         'mission_type',
         'title',
         'description',
+        'report',
         'type_payload',
         'status',
         'amount_xof',
         'handover_code_hash',
     ];
 
-    /**
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [

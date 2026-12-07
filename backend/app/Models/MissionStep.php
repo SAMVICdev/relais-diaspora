@@ -24,9 +24,6 @@ class MissionStep extends Model
         'completed_at',
     ];
 
-    /**
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [

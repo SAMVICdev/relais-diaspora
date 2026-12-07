@@ -35,14 +35,55 @@ class ContactFilterService
             return ContactBlockReason::SOCIAL;
         }
 
-        // 4. Numéro de téléphone (ex. +228 97 90 67 11, 00228..., séquences d'au moins 7 chiffres)
-        $digitsOnly = preg_replace('/\D+/', '', $normalized) ?? '';
-        if (strlen($digitsOnly) >= 7) {
+        // 4. Numéro de téléphone; ignore values explicitly labelled as prices or references.
+        //    Les letrums courants (o, l, i, s) sont normalisés uniquement à
+        //    l'intérieur des suites contenant déjà un chiffre, pour attraper les
+        //    numéros déguisés comme « 9O.l2.34.56 » sans casser les mots.
+        $withoutLabeledNumbers = preg_replace(
+            '/\b(?:prix|budget|commande|reference|référence|ref|montant|xof|fcfa|quantit[ée]|nombre|date|rendez[- ]?vous|rdv)\b[^0-9]{0,20}\d+(?:[.,]\d+)?/u',
+            ' ',
+            $normalized,
+        ) ?? $normalized;
+        $leetMap = ['o' => '0', 'O' => '0', 'l' => '1', 'L' => '1', 'i' => '1', 'I' => '1', 's' => '5', 'S' => '5'];
+        $isPhone = preg_match('/(?<!\d)\d(?:[\s().-]*\d){6,12}(?!\d)/u', $withoutLabeledNumbers) === 1;
+        if (! $isPhone && preg_match_all(
+            '/(?<![\p{L}\p{N}])(?:[\dOolIS](?:[\s().,+\-]*[\dOolIS])+)(?![\p{L}\p{N}])/u',
+            $withoutLabeledNumbers,
+            $candidates,
+        ) > 0) {
+            foreach ($candidates[0] as $candidate) {
+                if (strtr($candidate, $leetMap) !== $candidate
+                    && preg_match('/(?<!\d)\d(?:[\s().-]*\d){6,12}(?!\d)/u', strtr($candidate, $leetMap)) === 1) {
+                    $isPhone = true;
+                    break;
+                }
+            }
+        }
+        if ($isPhone) {
             return ContactBlockReason::PHONE;
         }
 
-        // 5. Tentatives d'évasion / contournement (chiffres écrits en lettres ou mots-clés suspects)
-        if (preg_match('/\b(zero|un|deux|trois|quatre|cinq|six|sept|huit|neuf|plus\s+deux\s+cent\s+vingt\s+huit|arobase|point\s+com)\b/u', $normalized) === 1) {
+        // 5. Contournement explicite : contourner la plateforme ou viser le responsable.
+        $contactWords = 'num[ée]ros?|contacts?\w*|whatsapp|appels?\w*|t[ée]l[ée]phones?|e-?mails?|mail';
+        $authorityWords = 'responsable|manager|admin|support|mod[ée]rateurs?';
+        if (
+            preg_match('/\b(?:hors\s+de\s+l[\'’]?appli|hors\s+appli|continue[rz]?\s+dehors|en\s+dehors\s+de\s+l[\'’]?appli)\b/u', $normalized) === 1
+            || preg_match('/\b(?:'.$authorityWords.')\b[^.!?\n]{0,60}\b(?:'.$contactWords.')\b/iu', $normalized) === 1
+            || preg_match('/\b(?:'.$contactWords.')\b[^.!?\n]{0,60}\b(?:'.$authorityWords.')\b/iu', $normalized) === 1
+        ) {
+            return ContactBlockReason::EVASION;
+        }
+
+        // 6. Pseudo de réseau social (« @pseudo ») sans nom de réseau explicite.
+        if (preg_match('/(?:^|\s)@[a-z0-9_.]{3,30}\b/u', $normalized) === 1) {
+            return ContactBlockReason::SOCIAL;
+        }
+
+        // 7. Number sequences written out or common contact obfuscations.
+        if (
+            preg_match('/\b(?:z[eé]ro|un|deux|trois|quatre|cinq|six|sept|huit|neuf)(?:[\s,.-]+\b(?:z[eé]ro|un|deux|trois|quatre|cinq|six|sept|huit|neuf)\b){5,}/u', $normalized) === 1
+            || preg_match('/\b(?:plus\s+deux\s+cent\s+vingt\s+huit|arobase|point\s+com)\b/u', $normalized) === 1
+        ) {
             return ContactBlockReason::EVASION;
         }
 

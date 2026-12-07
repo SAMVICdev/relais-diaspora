@@ -18,15 +18,15 @@ class PaymentTransaction extends Model
      */
     protected $fillable = [
         'escrow_payment_id',
+        'dispute_id',
+        'actor_id',
         'idempotency_key',
         'event_type',
+        'decision',
         'amount_xof',
         'provider_ref',
     ];
 
-    /**
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
