@@ -12,15 +12,18 @@
 
 <p align="center">
   <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose" /></a>
-  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white" alt="Laravel 12" /></a>
-  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white" alt="PHP 8.3" /></a>
-  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React" /></a>
-  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" /></a>
-  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" alt="Vite" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white" alt="Laravel 13" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white" alt="PHP 8.4" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white" alt="TypeScript 7" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" alt="Vite 8" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22" /></a>
   <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/PWA-Service_Worker-5A0FC8?logo=googlechrome&logoColor=white" alt="PWA" /></a>
-  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" /></a>
-  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white" alt="Redis" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 18" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white" alt="Redis 7" /></a>
   <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/LiveKit-WebRTC-111111?logo=livekit&logoColor=white" alt="LiveKit" /></a>
+  <a href="#✅-tests"><img src="https://img.shields.io/badge/Pest-4-C71D36?logo=pest&logoColor=white" alt="Pest 4" /></a>
+  <a href="#✅-tests"><img src="https://img.shields.io/badge/Playwright-1-2EAD33?logo=playwright&logoColor=white" alt="Playwright" /></a>
   <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/WAF-ModSecurity-0A7EBB" alt="ModSecurity WAF" /></a>
 </p>
 

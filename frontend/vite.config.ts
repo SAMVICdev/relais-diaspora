@@ -45,7 +45,7 @@ export default defineConfig({
     }),
   ],
   server: {
-    allowedHosts: ['preamble-irritably-fritter.ngrok-free.dev'],
+    allowedHosts: true,
     host: '0.0.0.0',
   },
 })
