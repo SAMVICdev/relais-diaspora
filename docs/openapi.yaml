@@ -7,7 +7,7 @@ info:
     offres, étapes et preuves, chat filtré anti-contacts, audio LiveKit sans numéro,
     paiement séquestre idempotent en FCFA (XOF) et arbitrage des litiges.
 servers:
-  - url: http://localhost:8080/api
+  - url: http://localhost:8080/api/v1
     description: Environnement local / Docker Compose (derrière Nginx + WAF ModSecurity)
 
 security:
@@ -419,6 +419,293 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DisputeResponse'
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Créer un compte client (les rôles privilégiés ne sont jamais attribués ici)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name:
+                  type: string
+                display_name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+      responses:
+        '201':
+          description: Compte créé, jeton Sanctum retourné
+        '422':
+          description: Données invalides
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Révoquer le jeton courant
+      responses:
+        '200':
+          description: Déconnexion réussie
+
+  /auth/otp/request:
+    post:
+      tags: [Auth]
+      summary: Demander un code OTP simulé (aucun SMS réel, code retourné pour la démonstration)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          description: Code généré (simulé) ou message générique si le compte n'existe pas
+        '422':
+          description: Email invalide
+
+  /auth/otp/verify:
+    post:
+      tags: [Auth]
+      summary: Vérifier le code OTP et obtenir un jeton (code à usage unique, 5 minutes)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code]
+              properties:
+                email:
+                  type: string
+                  format: email
+                code:
+                  type: string
+                  pattern: '^\d{6}$'
+      responses:
+        '200':
+          description: Connexion réussie, jeton Sanctum retourné
+        '422':
+          description: Code invalide ou expiré
+
+  /providers/apply:
+    post:
+      tags: [Missions]
+      summary: Déposer une candidature d'intervenant avec sa pièce fictive
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [id_document]
+              properties:
+                id_document:
+                  type: string
+                  format: binary
+                  description: Pièce d'identité fictive (PDF, JPEG, PNG ou WebP, 5 Mo max)
+      responses:
+        '201':
+          description: Candidature envoyée, en attente de validation par un responsable
+        '409':
+          description: Candidature déjà en attente ou compte déjà intervenant
+
+  /missions/{missionId}/report:
+    post:
+      tags: [Missions]
+      summary: Déposer le compte rendu de fin de mission (prestataire affecté)
+      parameters:
+        - $ref: '#/components/parameters/MissionIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [report]
+              properties:
+                report:
+                  type: string
+                  maxLength: 5000
+      responses:
+        '200':
+          description: Compte rendu enregistré
+        '403':
+          description: Seul le prestataire affecté peut déposer un compte rendu
+        '409':
+          description: Mission non en cours
+
+  /missions/{missionId}/steps:
+    post:
+      tags: [Missions]
+      summary: Déclarer une étape de mission (prestataire affecté)
+      parameters:
+        - $ref: '#/components/parameters/MissionIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [label]
+              properties:
+                label:
+                  type: string
+                  maxLength: 255
+                step_order:
+                  type: integer
+                  minimum: 1
+      responses:
+        '201':
+          description: Étape créée
+        '403':
+          description: Seul le prestataire affecté peut déclarer une étape
+        '409':
+          description: Mission non en cours
+
+  /missions/{missionId}/handover-code:
+    post:
+      tags: [Missions]
+      summary: Générer le code de remise à usage unique (client)
+      description: >
+        Le client génère un code à 6 chiffres, à transmettre au prestataire
+        hors de la plateforme (jamais dans le chat). Le hash est conservé,
+        le code en clair n'est retourné qu'une fois.
+      parameters:
+        - $ref: '#/components/parameters/MissionIdParam'
+      responses:
+        '201':
+          description: Code généré
+        '403':
+          description: Seul le client de la mission peut générer le code
+        '409':
+          description: Mission non en cours
+
+  /missions/{missionId}/handover/validate:
+    post:
+      tags: [Missions]
+      summary: Valider la remise avec le code à usage unique (prestataire affecté)
+      description: >
+        Succès unique : après validation, la mission passe à VALIDATED et le
+        code est invalidé. La confirmation du paiement exige une mission VALIDATED.
+      parameters:
+        - $ref: '#/components/parameters/MissionIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  pattern: '^\d{4,8}$'
+      responses:
+        '200':
+          description: Remise validée, statut VALIDATED
+        '403':
+          description: Seul le prestataire affecté peut valider la remise
+        '409':
+          description: Aucun code en attente ou mission non éligible
+        '422':
+          description: Code incorrect ou invalide
+
+  /admin/disputes:
+    get:
+      tags: [Disputes]
+      summary: Lister les litiges (responsable)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [OPEN, RESOLVED_RELEASE, RESOLVED_REFUND]
+      responses:
+        '200':
+          description: Liste paginée des litiges
+        '403':
+          description: Accès réservé aux administrateurs
+
+  /admin/alerts:
+    get:
+      tags: [Disputes]
+      summary: Lister les alertes de contact (responsable)
+      parameters:
+        - name: reason
+          in: query
+          schema:
+            type: string
+            enum: [PHONE, EMAIL, LINK, SOCIAL, EVASION]
+      responses:
+        '200':
+          description: Liste paginée des alertes
+        '403':
+          description: Accès réservé aux administrateurs
+
+  /admin/provider-applications:
+    get:
+      tags: [Missions]
+      summary: Lister les candidatures d'intervenants en attente ou rejetées (responsable)
+      responses:
+        '200':
+          description: Liste paginée des candidatures
+        '403':
+          description: Accès réservé aux administrateurs
+
+  /admin/users/{userId}/provider/validate:
+    post:
+      tags: [Missions]
+      summary: Valider une candidature d'intervenant (responsable)
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Compte passé au rôle PROVIDER
+        '403':
+          description: Accès réservé aux administrateurs
+        '409':
+          description: Aucune candidature en attente
+
+  /admin/users/{userId}/provider/reject:
+    post:
+      tags: [Missions]
+      summary: Rejeter une candidature d'intervenant (responsable)
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Candidature rejetée, pièce supprimée
+        '403':
+          description: Accès réservé aux administrateurs
+        '409':
+          description: Aucune candidature en attente
 
 components:
   securitySchemes:
