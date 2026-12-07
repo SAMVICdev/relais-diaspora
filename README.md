@@ -1,19 +1,47 @@
-# Relais Diaspora
+<p align="center">
+  <img src="docs/images/logo.jpeg" alt="Relais Diaspora" width="140" />
+</p>
 
-PWA et API de services à distance pour la diaspora : demandes de services,
-suivi de missions, chat sécurisé, appels audio et paiement **simulé**.
-Projet pédagogique en binôme.
+<h1 align="center">Relais Diaspora</h1>
 
-## Contenu du dépôt
+<p align="center">
+  PWA et API de services à distance pour la diaspora : demandes de services,<br/>
+  suivi de missions, chat sécurisé, appels audio et paiement <strong>simulé</strong>.<br/>
+  Projet pédagogique en binôme.
+</p>
 
-| Chemin | Contenu |
-|---|---|
-| `backend/` | API REST Laravel 12 (PHP 8.3+) : auth OTP, missions, offres, preuves, chat filtré, appels LiveKit, séquestre simulé, litiges, back-office admin |
-| `frontend/` | Application React + TypeScript + Vite, PWA (service worker, IndexedDB), mode démo hors-ligne |
-| `docker-compose.yml` | Orchestration complète : WAF ModSecurity, API, frontend, PostgreSQL, Redis, LiveKit, coturn |
-| `docs/` | Cahier des charges, guide utilisateur, OpenAPI, modèle de données, parcours, rôles |
+<p align="center">
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white" alt="Laravel 12" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white" alt="PHP 8.3" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" alt="Vite" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/PWA-Service_Worker-5A0FC8?logo=googlechrome&logoColor=white" alt="PWA" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white" alt="Redis" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/LiveKit-WebRTC-111111?logo=livekit&logoColor=white" alt="LiveKit" /></a>
+  <a href="#démarrage-rapide"><img src="https://img.shields.io/badge/WAF-ModSecurity-0A7EBB" alt="ModSecurity WAF" /></a>
+</p>
 
-## Démarrage rapide (Docker — recommandé)
+<p align="center">
+  <a href="#-démarrage-rapide"><img src="https://img.shields.io/badge/🚀_Démarrage-Docker-2ea44f" alt="Démarrage" /></a>
+  <a href="#-comptes-de-démonstration"><img src="https://img.shields.io/badge/👥_Comptes-Démo-blue" alt="Comptes démo" /></a>
+  <a href="#-tests"><img src="https://img.shields.io/badge/✅_Tests-Pest_|_Vitest_|_Playwright-orange" alt="Tests" /></a>
+  <a href="docs/openapi.yaml"><img src="https://img.shields.io/badge/📄_API-OpenAPI-green" alt="OpenAPI" /></a>
+  <a href="docs/guide-utilisateur.md"><img src="https://img.shields.io/badge/📖_Guide-Utilisateur-informational" alt="Guide" /></a>
+  <a href="#-maquettes"><img src="https://img.shields.io/badge/🎨_Maquettes-Galerie-purple" alt="Maquettes" /></a>
+</p>
+
+---
+
+## 🖼️ Aperçu
+
+<p align="center">
+  <img src="docs/images/logo1.jpeg" alt="Logo Relais Diaspora" width="220" />
+</p>
+
+## 🚀 Démarrage rapide
 
 Prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
@@ -31,7 +59,7 @@ docker compose exec api php artisan migrate --seed
 | API (via WAF) | http://localhost:8080/api/v1 |
 | LiveKit (WebRTC) | ws://localhost:7880 |
 
-### Comptes de démonstration
+### 👥 Comptes de démonstration
 
 Après `migrate --seed` :
 
@@ -41,7 +69,16 @@ Après `migrate --seed` :
 | Client | `client@relais-diaspora.local` | `demo-client` |
 | Intervenant | `prestataire@relais-diaspora.local` | `demo-provider` |
 
-## Développement sans Docker
+## 🧩 Contenu du dépôt
+
+| Chemin | Contenu |
+|---|---|
+| `backend/` | API REST Laravel : auth OTP, missions, offres, preuves, chat filtré, appels LiveKit, séquestre simulé, litiges, back-office admin |
+| `frontend/` | Application React + TypeScript + Vite, PWA (service worker, IndexedDB), mode démo hors-ligne |
+| `docker-compose.yml` | Orchestration complète : WAF ModSecurity, API, frontend, PostgreSQL, Redis, LiveKit, coturn |
+| `docs/` | Cahier des charges, guide utilisateur, OpenAPI, modèle de données, parcours, rôles, maquettes |
+
+## 💻 Développement sans Docker
 
 ### Backend
 
@@ -52,7 +89,7 @@ cd backend
 Copy-Item .env.example .env
 composer install
 php artisan key:generate
-php artisan migrate --seed   # SQLite par défaut en local
+php artisan migrate --seed
 php artisan serve            # http://localhost:8000
 ```
 
@@ -66,20 +103,17 @@ npm install
 npm run dev                  # http://localhost:5173
 ```
 
-Le frontend lit `VITE_API_URL` (voir `.env.example` à la racine et
-`frontend/` pour la configuration).
+Le frontend lit `VITE_API_URL` (voir `.env.example` à la racine).
 
-## Tests
+## ✅ Tests
 
 ### Backend (SQLite en mémoire, sans base externe)
 
 ```powershell
 cd backend
 composer install
-.\vendor\bin\pest
+.\vendor\bin\pest           # 36 tests, 132 assertions
 ```
-
-Résultat attendu : 36 tests, 132 assertions.
 
 ### Frontend
 
@@ -92,7 +126,7 @@ npm run build       # tsc + Vite + PWA
 npm run test:e2e    # Playwright (mobile)
 ```
 
-## Variables d'environnement
+## 🔐 Variables d'environnement
 
 - `.env.example` (racine) : configuration Docker Compose — base de données,
   Redis, LiveKit, TURN, secret webhook de paiement simulé.
@@ -102,21 +136,32 @@ Toutes les valeurs des `.env.example` sont des placeholders de développement.
 **Ne jamais committer de `.env`** : ils sont ignorés par `.gitignore`.
 Avant tout déploiement, générer `APP_KEY` et remplacer tous les secrets.
 
-## Paiements
+## 💰 Paiements
 
 Les paiements sont **simulés** : aucun mouvement d'argent réel n'est créé.
 Le séquestre suit le cycle bloqué → libéré après double confirmation, avec
 litiges et audit. Voir `docs/openapi.yaml` pour le contrat API complet.
 
-## Documentation
+## 🎨 Maquettes
 
-- `docs/guide-utilisateur.md` — prise en main et comptes de démo
-- `docs/openapi.yaml` — contrat API REST
-- `docs/parcours-principal.md` — parcours métier de bout en bout
-- `docs/modele-donnees.md` — modèle de données
-- `docs/roles-et-perimetre.md` — rôles et périmètre fonctionnel
-- `docs/cahier-des-charges-*.pdf` — cahier des charges du projet
+<p align="center">
+  <img src="docs/maquette/imag3.jpeg" alt="Maquette Relais Diaspora" width="220" />
+  <img src="docs/maquette/imag10.jpeg" alt="Maquette Relais Diaspora" width="220" />
+  <img src="docs/maquette/imag12.jpeg" alt="Maquette Relais Diaspora" width="220" />
+  <img src="docs/maquette/imag15.jpeg" alt="Maquette Relais Diaspora" width="220" />
+</p>
 
-## Licence
+Le dossier complet est dans [`docs/maquette/`](docs/maquette/).
+
+## 📚 Documentation
+
+- [Guide utilisateur](docs/guide-utilisateur.md) — prise en main et comptes de démo
+- [OpenAPI](docs/openapi.yaml) — contrat API REST
+- [Parcours principal](docs/parcours-principal.md) — parcours métier de bout en bout
+- [Modèle de données](docs/modele-donnees.md) — modèle de données
+- [Rôles et périmètre](docs/roles-et-perimetre.md) — rôles et périmètre fonctionnel
+- [Cahier des charges](docs/cahier-des-charges-relais-diaspora-8-jours-6b0c94eecdc4d779171809.pdf)
+
+## 📄 Licence
 
 Projet pédagogique — usage académique.
