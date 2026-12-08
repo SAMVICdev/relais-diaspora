@@ -44,6 +44,25 @@
   <img src="docs/images/logo1.jpeg" alt="Logo Relais Diaspora" width="220" />
 </p>
 
+## 🧱 Stack technique (versions installées)
+
+| Couche | Technologie | Version |
+|---|---|---|
+| Backend | Laravel | **13.45.0** |
+| Backend | PHP | **8.4** (Docker) — 8.3+ requis |
+| Backend | Laravel Sanctum | **4.5.0** |
+| Backend | Laravel Reverb | **1.14.0** |
+| Backend | Pest / PHPUnit | **4.7.8** / **12.5.33** |
+| Frontend | React / React DOM | **19.3.1** |
+| Frontend | TypeScript | **7.0.2** |
+| Frontend | Vite / plugin PWA | **8.4.1** / **2.0.0** (Workbox) |
+| Frontend | Node.js | **22** (Docker `node:22-alpine`) |
+| Frontend | Vitest / Playwright / Oxlint | **5.1.2** / **1.65.2** / **1.96.0** |
+| Données | PostgreSQL / MySQL | **18** (Docker) — MySQL supporté en prod |
+| Cache & files | Redis / driver `database` | **7** (Docker) / BDD |
+| Temps réel | LiveKit Server (+ coturn TURN) | latest (Docker) |
+| Sécurité | ModSecurity CRS (WAF) | nginx-alpine (Docker) |
+
 ## 🚀 Démarrage rapide
 
 Prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/).

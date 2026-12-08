@@ -4,6 +4,20 @@ Interface React + TypeScript + Vite de la plateforme Relais Diaspora.
 PWA installable (service worker, manifeste, cache IndexedDB) avec mode
 démonstration fonctionnant sans backend.
 
+## Stack (versions installées)
+
+| Technologie | Version |
+|---|---|
+| React / React DOM | 19.3.1 |
+| TypeScript | 7.0.2 |
+| Vite | 8.4.1 |
+| vite-plugin-pwa (Workbox) | 2.0.0 |
+| Vitest | 5.1.2 |
+| Playwright | 1.65.2 |
+| Oxlint | 1.96.0 |
+| @vitejs/plugin-react | 6.3.1 |
+| Node.js | 22 (Docker `node:22-alpine`) |
+
 ## Prérequis
 
 - Node.js 22 ou plus récent

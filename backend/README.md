@@ -3,6 +3,18 @@
 API REST Laravel pour les demandes, offres, missions, preuves, messagerie et
 paiement simulé en XOF.
 
+## Stack (versions installées)
+
+| Technologie | Version |
+|---|---|
+| Laravel | 13.45.0 |
+| PHP | 8.4 (Docker `php:8.4-cli-alpine`) — 8.3+ requis |
+| Laravel Sanctum | 4.5.0 |
+| Laravel Reverb | 1.14.0 |
+| Pest / PHPUnit | 4.7.8 / 12.5.33 |
+| Base de données | PostgreSQL 18 (Docker) — migrations compatibles MySQL |
+| Cache / files / queue | Redis 7 ou driver `database` |
+
 ## Préparation locale
 
 Prérequis : PHP 8.3 ou plus récent, Composer et Node.js 22 ou plus récent.
