@@ -135,6 +135,10 @@ const STRINGS = {
       primary: 'Créer un compte',
       demo: 'Explorer la démo',
     },
+    install: {
+      label: 'Installer l’application',
+      hint: 'Sur mobile : ouvrez ce site dans Safari puis Partager → « Sur l’écran d’accueil ». Sur ordinateur : utilisez l’icône d’installation de votre navigateur.',
+    },
     footer: 'Relais Diaspora · Togo',
     footerTag: 'Un parcours sécurisé pour vos missions',
     footerProject: 'Projet pédagogique',
@@ -268,6 +272,10 @@ const STRINGS = {
       primary: 'Create an account',
       demo: 'Explore the demo',
     },
+    install: {
+      label: 'Install the app',
+      hint: 'On mobile: open this site in Safari, then Share → “Add to Home Screen”. On desktop: use your browser’s install icon.',
+    },
     footer: 'Relais Diaspora · Togo',
     footerTag: 'A secure journey for your missions',
     footerProject: 'Academic project',
@@ -326,8 +334,17 @@ function MoonIcon() {
   )
 }
 
+type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
+}
+
+const INSTALL_ICON = 'M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2'
+
 export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null)
+  const [isInstalled, setIsInstalled] = useState(false)
   const { lang, setLang, theme, setTheme } = useI18n()
 
   const t = STRINGS[lang]
@@ -352,6 +369,34 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
     elements.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
   }, [lang])
+
+  useEffect(() => {
+    const onBeforeInstall = (event: Event) => {
+      event.preventDefault()
+      setInstallPrompt(event as BeforeInstallPromptEvent)
+    }
+    const onInstalled = () => {
+      setIsInstalled(true)
+      setInstallPrompt(null)
+    }
+    window.addEventListener('beforeinstallprompt', onBeforeInstall)
+    window.addEventListener('appinstalled', onInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall)
+      window.removeEventListener('appinstalled', onInstalled)
+    }
+  }, [])
+
+  async function installApp() {
+    if (!installPrompt) return
+    await installPrompt.prompt()
+    const { outcome } = await installPrompt.userChoice
+    if (outcome === 'accepted') setIsInstalled(true)
+    setInstallPrompt(null)
+  }
+
+  const showInstallButton = Boolean(installPrompt) && !isInstalled
+  const showInstallHint = !showInstallButton && !isInstalled
 
   return (
     <div className="landing" data-theme={theme} lang={lang}>
@@ -444,6 +489,11 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
             <button className="lp-btn lp-btn--outline lp-btn--lg" type="button" onClick={onDemo}>
               <SvgIcon d="M8 5v14l11-7z" size={16} /> {t.hero.ctaDemo}
             </button>
+            {showInstallButton && (
+              <button className="lp-btn lp-btn--outline lp-btn--lg" type="button" onClick={installApp}>
+                <SvgIcon d={INSTALL_ICON} size={16} /> {t.install.label}
+              </button>
+            )}
           </div>
           <dl className="lp-stats">
             <div><dt>{t.hero.stat1v}</dt><dd>{t.hero.stat1l}</dd></div>
@@ -556,7 +606,13 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
           <button className="lp-btn lp-btn--outline lp-btn--lg" type="button" onClick={onDemo}>
             {t.cta.demo}
           </button>
+          {showInstallButton && (
+            <button className="lp-btn lp-btn--outline lp-btn--lg" type="button" onClick={installApp}>
+              <SvgIcon d={INSTALL_ICON} size={16} /> {t.install.label}
+            </button>
+          )}
         </div>
+        {showInstallHint && <p className="lp-install-hint lp-reveal">{t.install.hint}</p>}
       </section>
 
       <footer className="lp-footer">
