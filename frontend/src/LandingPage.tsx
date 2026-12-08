@@ -521,8 +521,12 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
                   <div className="lp-desktop-screen">
                     <img src={src} alt={t.gallery.alts[index]} loading="lazy" />
                   </div>
-                  <span className="lp-desktop-stand" aria-hidden="true" />
+                  <span className="lp-desktop-neck" aria-hidden="true" />
                   <span className="lp-desktop-base" aria-hidden="true" />
+                  <span className="lp-desktop-desk" aria-hidden="true">
+                    <span className="lp-desktop-keyboard" />
+                    <span className="lp-desktop-mouse" />
+                  </span>
                 </div>
               </figure>
             ) : (

@@ -612,21 +612,23 @@
   }
 }
 
-/* ---------- Galerie : maquettes en écrans de PC (desktop uniquement) ---------- */
+/* ---------- Galerie : maquettes en poste PC complet (desktop uniquement) ---------- */
 .lp-desktop {
   margin: 0;
-  width: min(430px, 100%);
+  width: min(560px, 100%);
 }
 
 .lp-desktop-frame {
   position: relative;
-  padding: 14px 14px 0;
-  border-radius: 18px 18px 10px 10px;
-  background: linear-gradient(160deg, #22352c 0%, #0d1a14 60%, #081209 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 16px 18px 0;
+  border-radius: 20px 20px 12px 12px;
+  background: linear-gradient(165deg, #26392e 0%, #101f18 55%, #080f0b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow:
-    0 26px 60px rgba(0, 0, 0, 0.45),
-    inset 0 0 0 2px rgba(255, 255, 255, 0.05);
+    0 30px 70px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.04);
   transition:
     transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.3s ease,
@@ -634,34 +636,42 @@
 }
 
 .lp-desktop:hover .lp-desktop-frame {
-  transform: translateY(-8px);
-  border-color: rgba(255, 206, 0, 0.55);
+  transform: translateY(-10px);
+  border-color: rgba(255, 206, 0, 0.6);
   box-shadow:
-    0 34px 70px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(255, 206, 0, 0.25),
-    inset 0 0 0 2px rgba(255, 255, 255, 0.05);
+    0 44px 90px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 206, 0, 0.3),
+    0 0 60px rgba(255, 206, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.04);
 }
 
+/* Webcam de l'écran */
 .lp-desktop-camera {
   position: absolute;
-  z-index: 2;
-  top: 8px;
+  z-index: 3;
+  top: 9px;
   left: 50%;
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #2c4a3a, #050b08 70%);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.06);
+  background: radial-gradient(circle at 35% 35%, #33503f, #040805 75%);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.07),
+    0 0 6px rgba(120, 200, 160, 0.5);
 }
 
+/* dalle de l'écran */
 .lp-desktop-screen {
   position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 10;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #04180f;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 0 24px rgba(0, 0, 0, 0.5);
 }
 
 .lp-desktop-screen img {
@@ -672,23 +682,112 @@
   object-position: top center;
 }
 
-.lp-desktop-stand {
-  display: block;
-  width: 90px;
-  height: 26px;
-  margin: 0 auto;
-  background: linear-gradient(180deg, #1a2b22, #0d1a14);
-  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+/* Reflet vitré sur l'écran */
+.lp-desktop-screen::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.02) 28%,
+    transparent 45%
+  );
+  content: '';
 }
 
+/* Col de cygne */
+.lp-desktop-neck {
+  display: block;
+  width: 110px;
+  height: 24px;
+  margin: -2px auto 0;
+  background: linear-gradient(180deg, #1c2d24 0%, #0e1a13 100%);
+  clip-path: polygon(38% 0, 62% 0, 88% 100%, 12% 100%);
+}
+
+/* Pied */
 .lp-desktop-base {
   display: block;
-  width: 180px;
-  height: 10px;
+  width: 220px;
+  height: 12px;
   margin: 0 auto;
-  border-radius: 0 0 8px 8px;
-  background: linear-gradient(180deg, #22352c, #0d1a14);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(180deg, #2a4034 0%, #101f18 100%);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Zone bureau : clavier + souris */
+.lp-desktop-desk {
+  position: relative;
+  display: block;
+  height: 58px;
+  margin-top: 4px;
+}
+
+/* Clavier */
+.lp-desktop-keyboard {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: min(300px, 62%);
+  height: 22px;
+  transform: translateX(-50%);
+  border-radius: 7px;
+  background: linear-gradient(180deg, #2b4235 0%, #182a20 100%);
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* Touches du clavier */
+.lp-desktop-keyboard::before {
+  position: absolute;
+  inset: 4px 6px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.14) 0 10px,
+      transparent 10px 13px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.1) 0 5px,
+      transparent 5px 8px
+    ),
+    linear-gradient(180deg, #22362b, #16241c);
+  content: '';
+}
+
+/* Souris */
+.lp-desktop-mouse {
+  position: absolute;
+  right: 9%;
+  bottom: 6px;
+  width: 34px;
+  height: 22px;
+  border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
+  background: linear-gradient(180deg, #31493b 0%, #182a20 70%);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transform: rotate(-8deg);
+}
+
+.lp-desktop-mouse::after {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 2px;
+  height: 9px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+  content: '';
 }
 
 /* Les écrans PC ne s'affichent que sur grand écran */
@@ -698,16 +797,34 @@
   }
 }
 
+@media (min-width: 1025px) {
+  .lp-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lp-phone {
+    justify-self: end;
+  }
+
+  .lp-desktop {
+    justify-self: start;
+  }
+}
+
 .landing[data-theme='light'] .lp-desktop-frame {
   box-shadow:
-    0 26px 60px rgba(14, 42, 27, 0.22),
+    0 30px 70px rgba(14, 42, 27, 0.25),
+    0 0 0 1px rgba(14, 42, 27, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
     inset 0 0 0 2px rgba(255, 255, 255, 0.05);
 }
 
 .landing[data-theme='light'] .lp-desktop:hover .lp-desktop-frame {
   box-shadow:
-    0 34px 70px rgba(14, 42, 27, 0.28),
+    0 44px 90px rgba(14, 42, 27, 0.3),
     0 0 0 1px rgba(255, 206, 0, 0.4),
+    0 0 60px rgba(255, 206, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
     inset 0 0 0 2px rgba(255, 255, 255, 0.05);
 }
 
@@ -1080,8 +1197,7 @@
 }
 
 .landing[data-theme='light'] .lp-card,
-.landing[data-theme='light'] .lp-phone-frame,
-.landing[data-theme='light'] .lp-desktop-frame {
+.landing[data-theme='light'] .lp-phone-frame {
   border-color: rgba(14, 42, 27, 0.12);
   box-shadow: 0 10px 30px rgba(14, 42, 27, 0.08);
 }
