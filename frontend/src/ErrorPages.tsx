@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { useI18n } from './i18n.tsx'
 import './ErrorPages.css'
 
 type ErrorPageVariant = 'crash' | 'offline'
@@ -10,26 +11,9 @@ type ErrorPageProps = {
   onHome?: () => void
 }
 
-const errorContent: Record<
-  ErrorPageVariant,
-  { code: string; title: string; message: string }
-> = {
-  crash: {
-    code: 'Erreur',
-    title: 'Oups, quelque chose s’est cassé',
-    message:
-      'Une erreur inattendue est survenue. Vos données sont en sécurité : réessaie ou recharge la page.',
-  },
-  offline: {
-    code: 'Hors ligne',
-    title: 'Le serveur est injoignable',
-    message:
-      'Impossible de contacter l’API Relais Diaspora. Vérifie que le backend est démarré, puis réessaie. Tu peux aussi explorer le mode démo.',
-  },
-}
-
 export function ErrorPage({ variant, onRetry, onDemo, onHome }: ErrorPageProps) {
-  const content = errorContent[variant]
+  const { t } = useI18n()
+  const content = t.errors[variant]
 
   return (
     <main className={`error-page error-page--${variant}`}>
@@ -72,17 +56,17 @@ export function ErrorPage({ variant, onRetry, onDemo, onHome }: ErrorPageProps) 
         <div className="error-actions">
           {onRetry && (
             <button className="error-btn error-btn--primary" type="button" onClick={onRetry}>
-              Réessayer
+              {t.errors.offline.retry}
             </button>
           )}
           {onDemo && (
             <button className="error-btn error-btn--secondary" type="button" onClick={onDemo}>
-              Explorer la démo
+              {t.errors.offline.demo}
             </button>
           )}
           {onHome && (
             <button className="error-btn error-btn--ghost" type="button" onClick={onHome}>
-              Retour à l’accueil
+              {t.errors.offline.home}
             </button>
           )}
           {!onRetry && !onDemo && !onHome && (
@@ -91,7 +75,7 @@ export function ErrorPage({ variant, onRetry, onDemo, onHome }: ErrorPageProps) 
               type="button"
               onClick={() => window.location.reload()}
             >
-              Recharger la page
+              {t.errors.crash.reload}
             </button>
           )}
         </div>

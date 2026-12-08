@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import './AuthenticatedWorkspace.css'
+import { useI18n, type Strings } from './i18n.tsx'
 import { cacheMissions, readCachedMissions } from './missionCache'
 
 type WorkspaceUser = {
@@ -45,6 +46,8 @@ type Message = {
   body: string
   sender_name: string
 }
+
+type ApiStrings = Strings['ws']['api']
 
 const apiBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1')
   .replace(/\/+$/, '')
@@ -135,6 +138,7 @@ function parseMessage(value: unknown): Message | null {
 async function requestApi(
   path: string,
   token: string,
+  api: ApiStrings,
   options: RequestInit = {},
 ): Promise<unknown> {
   let response: Response
@@ -150,7 +154,7 @@ async function requestApi(
     })
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new Error('Impossible de joindre l’API. Vérifie que le backend est démarré.')
+      throw new Error(api.unreachable)
     }
     throw error
   }
@@ -162,14 +166,14 @@ async function requestApi(
       payload = JSON.parse(responseText) as unknown
     } catch (error) {
       if (error instanceof SyntaxError) {
-        throw new Error('Le serveur a répondu dans un format inattendu.')
+        throw new Error(api.badFormat)
       }
       throw error
     }
   }
 
   if (!response.ok) {
-    throw new Error(apiError(payload) || `La requête a échoué (${response.status}).`)
+    throw new Error(apiError(payload) || api.requestFailed(response.status))
   }
 
   return payload
@@ -177,10 +181,6 @@ async function requestApi(
 
 function newIdempotencyKey(): string {
   return crypto.randomUUID()
-}
-
-function formatXof(amount: number): string {
-  return `${new Intl.NumberFormat('fr-FR').format(amount)} FCFA`
 }
 
 export default function AuthenticatedWorkspace({
@@ -192,6 +192,10 @@ export default function AuthenticatedWorkspace({
   token: string
   onLogout: () => void
 }) {
+  const { t, lang } = useI18n()
+  const apiStrings = t.ws.api
+  const api = (path: string, options: RequestInit = {}) =>
+    requestApi(path, token, apiStrings, options)
   const [missions, setMissions] = useState<Mission[]>([])
   const [activeMissionId, setActiveMissionId] = useState('')
   const [messages, setMessages] = useState<Message[]>([])
@@ -210,6 +214,11 @@ export default function AuthenticatedWorkspace({
   const [proofFile, setProofFile] = useState<File | null>(null)
   const [handoverCode, setHandoverCode] = useState('')
 
+  const numberLocale = lang === 'en' ? 'en-US' : 'fr-FR'
+  function formatXof(value: number): string {
+    return `${new Intl.NumberFormat(numberLocale).format(value)} FCFA`
+  }
+
   const activeMission = useMemo(
     () => missions.find((mission) => mission.id === activeMissionId) ?? null,
     [missions, activeMissionId],
@@ -227,7 +236,7 @@ export default function AuthenticatedWorkspace({
   )
 
   async function refreshMissions(): Promise<void> {
-    const payload = await requestApi('/missions', token)
+    const payload = await api('/missions')
     const rows = isRecord(payload) && Array.isArray(payload.data) ? payload.data : []
     const parsed = rows.map(parseMission).filter((mission): mission is Mission => mission !== null)
     setMissions(parsed)
@@ -236,7 +245,7 @@ export default function AuthenticatedWorkspace({
 
   useEffect(() => {
     let active = true
-    requestApi('/missions', token)
+    api('/missions')
       .then((payload) => {
         if (!active) return
         const rows = isRecord(payload) && Array.isArray(payload.data) ? payload.data : []
@@ -251,10 +260,10 @@ export default function AuthenticatedWorkspace({
               if (!active || !cached) return
               const parsed = cached.map(parseMission).filter((mission): mission is Mission => mission !== null)
               setMissions(parsed)
-              setPageError('Mode hors connexion : missions chargées depuis le dernier cache local.')
+              setPageError(apiStrings.offlineCache)
             })
             .catch(() => {
-              setPageError(error instanceof Error ? error.message : 'Le chargement des missions a échoué.')
+              setPageError(error instanceof Error ? error.message : apiStrings.loadFailed)
             })
         }
       })
@@ -262,25 +271,27 @@ export default function AuthenticatedWorkspace({
     return () => {
       active = false
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   useEffect(() => {
     let active = true
     if (!activeMission || !canOpenConversation) return
 
-    requestApi(`/missions/${activeMission.id}/messages`, token)
+    api(`/missions/${activeMission.id}/messages`)
       .then((payload) => {
         if (!active) return
         const rows = isRecord(payload) && Array.isArray(payload.data) ? payload.data : []
         setMessages(rows.map(parseMessage).filter((message): message is Message => message !== null))
       })
       .catch((error: unknown) => {
-        if (active) setPageError(error instanceof Error ? error.message : 'Le chargement du chat a échoué.')
+        if (active) setPageError(error instanceof Error ? error.message : apiStrings.chatLoadFailed)
       })
 
     return () => {
       active = false
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeMission, canOpenConversation, token])
 
   async function runAction(action: () => Promise<void>): Promise<void> {
@@ -290,7 +301,7 @@ export default function AuthenticatedWorkspace({
     try {
       await action()
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : 'La demande a échoué.')
+      setPageError(error instanceof Error ? error.message : apiStrings.actionFailed)
     } finally {
       setBusy(false)
     }
@@ -299,7 +310,7 @@ export default function AuthenticatedWorkspace({
   async function createMission(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
     await runAction(async () => {
-      await requestApi('/missions', token, {
+      await api('/missions', {
         method: 'POST',
         body: JSON.stringify({
           mission_type: missionType,
@@ -311,7 +322,7 @@ export default function AuthenticatedWorkspace({
       setTitle('')
       setDescription('')
       setAmount('')
-      setNotice('La demande a été publiée.')
+      setNotice(t.ws.notice.missionPublished)
       await refreshMissions()
     })
   }
@@ -319,7 +330,7 @@ export default function AuthenticatedWorkspace({
   async function submitOffer(event: FormEvent<HTMLFormElement>, mission: Mission): Promise<void> {
     event.preventDefault()
     await runAction(async () => {
-      await requestApi(`/missions/${mission.id}/offers`, token, {
+      await api(`/missions/${mission.id}/offers`, {
         method: 'POST',
         body: JSON.stringify({
           proposed_amount_xof: Number(offerAmount),
@@ -328,18 +339,18 @@ export default function AuthenticatedWorkspace({
       })
       setOfferAmount('')
       setOfferDays('')
-      setNotice('Votre offre a été envoyée.')
+      setNotice(t.ws.notice.offerSent)
       await refreshMissions()
     })
   }
 
   async function acceptOffer(mission: Mission, offer: Offer): Promise<void> {
     await runAction(async () => {
-      await requestApi(`/missions/${mission.id}/offers/${offer.id}/accept`, token, {
+      await api(`/missions/${mission.id}/offers/${offer.id}/accept`, {
         method: 'POST',
         headers: { 'Idempotency-Key': newIdempotencyKey() },
       })
-      setNotice('L’offre est acceptée et le paiement simulé est mis en séquestre.')
+      setNotice(t.ws.notice.offerAccepted)
       await refreshMissions()
     })
   }
@@ -351,7 +362,7 @@ export default function AuthenticatedWorkspace({
     if (!canOpenConversation && mission.status === 'PUBLISHED' && isProvider) return
 
     await runAction(async () => {
-      const payload = await requestApi(`/missions/${mission.id}`, token)
+      const payload = await api(`/missions/${mission.id}`)
       const detail = isRecord(payload) ? parseMission(payload.data) : null
       if (detail) {
         setMissions((current) => current.map((item) => item.id === detail.id ? detail : item))
@@ -364,14 +375,14 @@ export default function AuthenticatedWorkspace({
     if (!activeMission) return
 
     await runAction(async () => {
-      const payload = await requestApi(`/missions/${activeMission.id}/messages`, token, {
+      const payload = await api(`/missions/${activeMission.id}/messages`, {
         method: 'POST',
         body: JSON.stringify({ body: messageBody }),
       })
       const message = isRecord(payload) ? parseMessage(payload.data) : null
       if (message) setMessages((current) => [...current, message])
       setMessageBody('')
-      setNotice('Message envoyé.')
+      setNotice(t.ws.notice.messageSent)
     })
   }
 
@@ -380,12 +391,12 @@ export default function AuthenticatedWorkspace({
     if (!activeMission) return
 
     await runAction(async () => {
-      await requestApi(`/missions/${activeMission.id}/steps`, token, {
+      await api(`/missions/${activeMission.id}/steps`, {
         method: 'POST',
         body: JSON.stringify({ label: stepLabel }),
       })
       setStepLabel('')
-      const detail = await requestApi(`/missions/${activeMission.id}`, token)
+      const detail = await api(`/missions/${activeMission.id}`)
       const mission = isRecord(detail) ? parseMission(detail.data) : null
       if (mission) setMissions((current) => current.map((item) => item.id === mission.id ? mission : item))
     })
@@ -398,13 +409,13 @@ export default function AuthenticatedWorkspace({
     await runAction(async () => {
       const body = new FormData()
       body.append('proof', proofFile)
-      await requestApi(`/missions/${activeMission.id}/steps/${proofStepId}/proofs`, token, {
+      await api(`/missions/${activeMission.id}/steps/${proofStepId}/proofs`, {
         method: 'POST',
         body,
       })
       setProofFile(null)
-      setNotice('La preuve a été enregistrée.')
-      const detail = await requestApi(`/missions/${activeMission.id}`, token)
+      setNotice(t.ws.notice.proofSaved)
+      const detail = await api(`/missions/${activeMission.id}`)
       const mission = isRecord(detail) ? parseMission(detail.data) : null
       if (mission) setMissions((current) => current.map((item) => item.id === mission.id ? mission : item))
     })
@@ -413,11 +424,11 @@ export default function AuthenticatedWorkspace({
   async function createHandoverCode(): Promise<void> {
     if (!activeMission) return
     await runAction(async () => {
-      const payload = await requestApi(`/missions/${activeMission.id}/handover-code`, token, {
+      const payload = await api(`/missions/${activeMission.id}/handover-code`, {
         method: 'POST',
       })
       const data = isRecord(payload) && isRecord(payload.data) ? payload.data : null
-      setNotice(data ? `Code de remise à transmettre : ${readString(data.code)}` : 'Code de remise généré.')
+      setNotice(data ? t.ws.notice.handoverCode(readString(data.code)) : t.ws.notice.handoverCodeGenerated)
     })
   }
 
@@ -425,12 +436,12 @@ export default function AuthenticatedWorkspace({
     event.preventDefault()
     if (!activeMission) return
     await runAction(async () => {
-      await requestApi(`/missions/${activeMission.id}/handover/validate`, token, {
+      await api(`/missions/${activeMission.id}/handover/validate`, {
         method: 'POST',
         body: JSON.stringify({ code: handoverCode }),
       })
       setHandoverCode('')
-      setNotice('Remise validée. Les confirmations de paiement sont maintenant disponibles.')
+      setNotice(t.ws.notice.handoverValidated)
       await refreshMissions()
     })
   }
@@ -438,20 +449,20 @@ export default function AuthenticatedWorkspace({
   async function confirmPayment(): Promise<void> {
     if (!activeMission) return
     await runAction(async () => {
-      await requestApi(`/missions/${activeMission.id}/payments/confirm`, token, {
+      await api(`/missions/${activeMission.id}/payments/confirm`, {
         method: 'POST',
         headers: { 'Idempotency-Key': newIdempotencyKey() },
       })
-      setNotice('Confirmation enregistrée. Le versement attend la confirmation de l’autre participant.')
+      setNotice(t.ws.notice.paymentConfirmed)
       await refreshMissions()
     })
   }
 
   async function logout(): Promise<void> {
     try {
-      await requestApi('/auth/logout', token, { method: 'POST' })
+      await api('/auth/logout', { method: 'POST' })
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : 'La déconnexion distante a échoué.')
+      setPageError(error instanceof Error ? error.message : apiStrings.logoutFailed)
     } finally {
       onLogout()
     }
@@ -466,27 +477,31 @@ export default function AuthenticatedWorkspace({
     return true
   })
 
+  const ws = t.ws
+  const roleLabel = user.role === 'CLIENT' ? ws.roleClient : user.role === 'PROVIDER' ? ws.roleProvider : ws.roleAdmin
+  const typeLabel = (value: string) => ws.typeLabels[value] ?? value
+
   return (
     <main className="account-workspace">
       <header className="account-header">
         <div>
-          <p className="workspace-eyebrow">RELAIS DIASPORA · ESPACE SÉCURISÉ</p>
-          <h1>Bonjour, {user.display_name}</h1>
-          <p>{user.role === 'CLIENT' ? 'Client' : user.role === 'PROVIDER' ? 'Intervenant' : 'Responsable'}</p>
+          <p className="workspace-eyebrow">{ws.eyebrow}</p>
+          <h1>{ws.greeting(user.display_name)}</h1>
+          <p>{roleLabel}</p>
         </div>
         <button className="workspace-secondary" disabled={busy} onClick={() => void logout()} type="button">
-          Se déconnecter
+          {ws.logout}
         </button>
       </header>
 
       {user.is_restricted && (
         <p className="workspace-alert" role="alert">
-          Votre compte est restreint. Certaines actions sont indisponibles.
+          {ws.restricted}
         </p>
       )}
       {user.provider_status === 'PENDING' && (
         <p className="workspace-notice" role="status">
-          Votre candidature prestataire attend la validation d’un responsable.
+          {ws.pendingProvider}
         </p>
       )}
       {pageError && <p className="workspace-alert" role="alert">{pageError}</p>}
@@ -496,16 +511,16 @@ export default function AuthenticatedWorkspace({
         <section className="workspace-panel">
           <div className="workspace-panel-heading">
             <div>
-              <p className="workspace-eyebrow">VOS ACTIVITÉS</p>
-              <h2>{isProvider ? 'Demandes et missions' : isAdmin ? 'Missions' : 'Mes demandes'}</h2>
+              <p className="workspace-eyebrow">{ws.activitiesEyebrow}</p>
+              <h2>{isProvider ? ws.titleProvider : isAdmin ? ws.titleAdmin : ws.titleClient}</h2>
             </div>
             <button className="workspace-secondary" disabled={busy} onClick={() => void runAction(refreshMissions)} type="button">
-              Actualiser
+              {ws.refresh}
             </button>
           </div>
 
           {visibleMissions.length === 0 && (
-            <p className="workspace-empty">Aucune mission à afficher pour le moment.</p>
+            <p className="workspace-empty">{ws.empty}</p>
           )}
 
           <div className="mission-list">
@@ -514,32 +529,32 @@ export default function AuthenticatedWorkspace({
                 <button className="mission-open" type="button" onClick={() => void loadMission(mission)}>
                   <span className="mission-status">{mission.status.replaceAll('_', ' ')}</span>
                   <strong>{mission.title}</strong>
-                  <span>{mission.mission_type} · {formatXof(mission.amount_xof)}</span>
-                  <span>{mission.offers.length} offre(s)</span>
+                  <span>{typeLabel(mission.mission_type)} · {formatXof(mission.amount_xof)}</span>
+                  <span>{ws.offersCount(mission.offers.length)}</span>
                 </button>
                 {isProvider && mission.status === 'PUBLISHED' && (
                   <form className="inline-form" onSubmit={(event) => void submitOffer(event, mission)}>
                     <label>
-                      Prix proposé (XOF)
+                      {ws.offerPrice}
                       <input min="1" onChange={(event) => setOfferAmount(event.target.value)} required type="number" value={offerAmount} />
                     </label>
                     <label>
-                      Délai (jours)
+                      {ws.offerDays}
                       <input min="1" onChange={(event) => setOfferDays(event.target.value)} required type="number" value={offerDays} />
                     </label>
-                    <button className="workspace-primary" disabled={busy || user.is_restricted} type="submit">Envoyer une offre</button>
+                    <button className="workspace-primary" disabled={busy || user.is_restricted} type="submit">{ws.sendOffer}</button>
                   </form>
                 )}
                 {isClient && mission.status === 'PUBLISHED' && mission.offers.map((offer) => (
                   <div className="offer-row" key={offer.id}>
-                    <span>{offer.provider_name} · {formatXof(offer.proposed_amount_xof)} · {offer.estimated_days} j</span>
+                    <span>{offer.provider_name} · {formatXof(offer.proposed_amount_xof)} · {offer.estimated_days} {ws.dayUnit}</span>
                     <button
                       className="workspace-primary"
                       disabled={busy || user.is_restricted || offer.status !== 'PENDING'}
                       onClick={() => void acceptOffer(mission, offer)}
                       type="button"
                     >
-                      Accepter
+                      {ws.accept}
                     </button>
                   </div>
                 ))}
@@ -550,31 +565,31 @@ export default function AuthenticatedWorkspace({
 
         {isClient && (
           <section className="workspace-panel">
-            <p className="workspace-eyebrow">NOUVEAU BESOIN</p>
-            <h2>Créer une demande</h2>
+            <p className="workspace-eyebrow">{ws.newNeedEyebrow}</p>
+            <h2>{ws.newNeedTitle}</h2>
             <form className="workspace-form" onSubmit={(event) => void createMission(event)}>
               <label>
-                Type de demande
+                {ws.fieldType}
                 <select onChange={(event) => setMissionType(event.target.value)} value={missionType}>
-                  <option value="ERRANDS">Course</option>
-                  <option value="SERVICES">Service</option>
-                  <option value="VACANT_HOME">Maison</option>
-                  <option value="CONSTRUCTION">Construction</option>
+                  <option value="ERRANDS">{ws.typeErrands}</option>
+                  <option value="SERVICES">{ws.typeServices}</option>
+                  <option value="VACANT_HOME">{ws.typeHome}</option>
+                  <option value="CONSTRUCTION">{ws.typeConstruction}</option>
                 </select>
               </label>
               <label>
-                Titre
+                {ws.fieldTitle}
                 <input maxLength={255} onChange={(event) => setTitle(event.target.value)} required value={title} />
               </label>
               <label>
-                Description
+                {ws.fieldDescription}
                 <textarea maxLength={5000} onChange={(event) => setDescription(event.target.value)} required rows={4} value={description} />
               </label>
               <label>
-                Budget indicatif (XOF)
+                {ws.fieldBudget}
                 <input min="1" onChange={(event) => setAmount(event.target.value)} required type="number" value={amount} />
               </label>
-              <button className="workspace-primary" disabled={busy || user.is_restricted} type="submit">Publier la demande</button>
+              <button className="workspace-primary" disabled={busy || user.is_restricted} type="submit">{ws.publish}</button>
             </form>
           </section>
         )}
@@ -584,32 +599,32 @@ export default function AuthenticatedWorkspace({
         <section className="workspace-panel mission-detail">
           <div className="workspace-panel-heading">
             <div>
-              <p className="workspace-eyebrow">MISSION SÉLECTIONNÉE</p>
+              <p className="workspace-eyebrow">{ws.selectedEyebrow}</p>
               <h2>{activeMission.title}</h2>
             </div>
             <span className="mission-status">{activeMission.status.replaceAll('_', ' ')}</span>
           </div>
           <p>{activeMission.description}</p>
           <p className="mission-meta">
-            Budget : {formatXof(activeMission.amount_xof)}
-            {activeMission.escrow_status ? ` · Séquestre : ${activeMission.escrow_status}` : ''}
+            {ws.budgetLabel} : {formatXof(activeMission.amount_xof)}
+            {activeMission.escrow_status ? ` · ${ws.escrowLabel} : ${activeMission.escrow_status}` : ''}
           </p>
 
           {(isAssignedProvider || isAdmin) && (
             <div className="mission-actions">
               <form className="inline-form" onSubmit={(event) => void addStep(event)}>
                 <label>
-                  Nouvelle étape
+                  {ws.newStep}
                   <input onChange={(event) => setStepLabel(event.target.value)} required value={stepLabel} />
                 </label>
-                <button className="workspace-secondary" disabled={busy} type="submit">Ajouter</button>
+                <button className="workspace-secondary" disabled={busy} type="submit">{ws.add}</button>
               </form>
               {activeMission.steps.map((step) => (
                 <div className="offer-row" key={step.id}>
                   <span>{step.step_order}. {step.label} · {step.status}</span>
                   {isAssignedProvider && step.status !== 'COMPLETED' && (
                     <button className="workspace-secondary" onClick={() => setProofStepId(step.id)} type="button">
-                      Ajouter une preuve
+                      {ws.addProof}
                     </button>
                   )}
                 </div>
@@ -617,10 +632,10 @@ export default function AuthenticatedWorkspace({
               {isAssignedProvider && proofStepId && (
                 <form className="inline-form" onSubmit={(event) => void uploadProof(event)}>
                   <label>
-                    Photo de preuve (JPEG, PNG ou WEBP, 10 Mo max.)
+                    {ws.proofLabel}
                     <input accept="image/jpeg,image/png,image/webp" onChange={(event) => setProofFile(event.target.files?.[0] ?? null)} required type="file" />
                   </label>
-                  <button className="workspace-primary" disabled={busy || !proofFile} type="submit">Téléverser la preuve</button>
+                  <button className="workspace-primary" disabled={busy || !proofFile} type="submit">{ws.uploadProof}</button>
                 </form>
               )}
             </div>
@@ -628,13 +643,13 @@ export default function AuthenticatedWorkspace({
 
           {isClient && activeMission.status !== 'VALIDATED' && activeMission.status !== 'CLOSED' && (
             <button className="workspace-secondary" disabled={busy} onClick={() => void createHandoverCode()} type="button">
-              Générer le code de remise
+              {ws.genCode}
             </button>
           )}
           {isAssignedProvider && (
             <form className="inline-form" onSubmit={(event) => void validateHandover(event)}>
               <label>
-                Code de remise à 6 chiffres
+                {ws.codeLabel}
                 <input
                   maxLength={6}
                   minLength={6}
@@ -644,31 +659,31 @@ export default function AuthenticatedWorkspace({
                   value={handoverCode}
                 />
               </label>
-              <button className="workspace-secondary" disabled={busy} type="submit">Valider la remise</button>
+              <button className="workspace-secondary" disabled={busy} type="submit">{ws.validateHandover}</button>
             </form>
           )}
 
           {activeMission.status === 'VALIDATED' && (isClient || isAssignedProvider) && (
             <button className="workspace-primary" disabled={busy} onClick={() => void confirmPayment()} type="button">
-              Confirmer la fin de mission
+              {ws.confirmEnd}
             </button>
           )}
 
           {canOpenConversation && (
             <section className="conversation-panel">
-              <h3>Messages de la mission</h3>
+              <h3>{ws.messagesTitle}</h3>
               <div aria-live="polite" className="conversation-messages">
                 {messages.map((message) => (
                   <p key={message.id}><strong>{message.sender_name} :</strong> {message.body}</p>
                 ))}
-                {messages.length === 0 && <p className="workspace-empty">Aucun message pour le moment.</p>}
+                {messages.length === 0 && <p className="workspace-empty">{ws.noMessages}</p>}
               </div>
               <form className="inline-form" onSubmit={(event) => void sendMessage(event)}>
                 <label>
-                  Votre message
+                  {ws.yourMessage}
                   <input maxLength={5000} onChange={(event) => setMessageBody(event.target.value)} required value={messageBody} />
                 </label>
-                <button className="workspace-primary" disabled={busy || user.is_restricted} type="submit">Envoyer</button>
+                <button className="workspace-primary" disabled={busy || user.is_restricted} type="submit">{ws.send}</button>
               </form>
             </section>
           )}
@@ -676,7 +691,7 @@ export default function AuthenticatedWorkspace({
       )}
 
       <footer className="workspace-footer">
-        Les paiements sont simulés en XOF. Aucun argent réel n’est transféré.
+        {ws.footer}
       </footer>
     </main>
   )

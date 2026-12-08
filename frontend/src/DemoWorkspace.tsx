@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import './DemoWorkspace.css'
+import { useI18n, type Strings } from './i18n.tsx'
 import ProviderDemo from './ProviderDemo.tsx'
 
 type MissionCategory = 'errands' | 'services' | 'homes' | 'construction'
@@ -30,117 +31,9 @@ type MissionDraft = {
   details: string
 }
 
-type DemoOffer = {
-  id: string
-  provider: string
-  location: string
-  amount: string
-  days: number
-  rating: string
-  message: string
-}
-
 type DemoWorkspaceProps = {
   onExit: () => void
 }
-
-const categories: {
-  id: MissionCategory
-  icon: string
-  title: string
-  description: string
-  detailLabel: string
-}[] = [
-  {
-    id: 'errands',
-    icon: '▣',
-    title: 'Courses et achats',
-    description: 'Provisions, médicaments',
-    detailLabel: 'Articles et consignes',
-  },
-  {
-    id: 'services',
-    icon: '▤',
-    title: 'Services, démarches',
-    description: 'Actes, factures',
-    detailLabel: 'Démarche ou service souhaité',
-  },
-  {
-    id: 'homes',
-    icon: '⌂',
-    title: 'Maisons vides',
-    description: 'Visites et rapports photo',
-    detailLabel: 'Fréquence et points à vérifier',
-  },
-  {
-    id: 'construction',
-    icon: '⚒',
-    title: 'Suivi de chantier',
-    description: 'Livraisons, avancement',
-    detailLabel: 'Étapes à contrôler',
-  },
-]
-
-const demoMissions: DemoMission[] = [
-  {
-    id: 'TG-8841',
-    title: 'Provisions du mois pour maman',
-    location: 'Bè-Kpota, Lomé',
-    amount: '38 500',
-    status: 'En cours',
-    progress: 60,
-    summary: 'Étape 3 sur 5 · preuve photo soumise',
-  },
-  {
-    id: 'TG-8842',
-    title: 'Visite de la maison familiale',
-    location: 'Agoè, Lomé',
-    amount: '25 000',
-    status: 'Offres reçues',
-    progress: 20,
-    summary: 'Visite mensuelle · 3 prestataires disponibles',
-    offers: 3,
-  },
-  {
-    id: 'TG-8843',
-    title: 'Suivi chantier — Lomé',
-    location: 'Lomé',
-    amount: '45 000',
-    status: 'En cours',
-    progress: 50,
-    summary: 'Construction · étape 2 sur 4',
-  },
-]
-
-const demoOffers: DemoOffer[] = [
-  {
-    id: 'offer-1',
-    provider: 'Intervenant 4821',
-    location: 'Agoè, Lomé',
-    amount: '22 000',
-    days: 2,
-    rating: '4,9',
-    message: 'Visite avec rapport photo détaillé et vérification des ouvertures.',
-  },
-  {
-    id: 'offer-2',
-    provider: 'Intervenante 1906',
-    location: 'Lomé centre',
-    amount: '25 000',
-    days: 1,
-    rating: '4,8',
-    message: 'Disponible demain; compte rendu transmis dans la messagerie sécurisée.',
-  },
-  {
-    id: 'offer-3',
-    provider: 'Intervenant 3074',
-    location: 'Agoè',
-    amount: '20 500',
-    days: 3,
-    rating: '4,7',
-    message: 'Inspection complète avec photos horodatées des pièces principales.',
-  },
-]
 
 const emptyDraft: MissionDraft = {
   title: '',
@@ -151,6 +44,17 @@ const emptyDraft: MissionDraft = {
   details: '',
 }
 
+function useDemoData(t: Strings) {
+  const categories = t.demo.categories as {
+    id: MissionCategory
+    icon: string
+    title: string
+    description: string
+    detailLabel: string
+  }[]
+  return { categories, missions: t.demo.missions, offers: t.demo.offerList }
+}
+
 function MissionCard({
   mission,
   onOpenMission,
@@ -158,6 +62,8 @@ function MissionCard({
   mission: DemoMission
   onOpenMission: (mission: DemoMission) => void
 }) {
+  const { t } = useI18n()
+
   return (
     <article className="workspace-mission">
       <div className="mission-copy">
@@ -165,7 +71,9 @@ function MissionCard({
         <div className="mission-title-row">
           <h3>{mission.title}</h3>
           <span className={`mission-status${mission.offers ? ' has-offers' : ''}`}>
-            {mission.offers ? `${mission.offers} offres reçues` : mission.status}
+            {mission.offers
+              ? t.demo.dashboard.offersReceived(mission.offers)
+              : mission.status}
           </span>
         </div>
         <p className="mission-summary">{mission.summary}</p>
@@ -173,21 +81,25 @@ function MissionCard({
         <div
           className="mission-progress"
           role="progressbar"
-          aria-label={`Avancement de ${mission.title}`}
+          aria-label={t.demo.dashboard.progressAria(mission.title)}
           aria-valuenow={mission.progress}
           aria-valuemin={0}
           aria-valuemax={100}
         >
           <span style={{ width: `${mission.progress}%` }} />
         </div>
-        <small className="progress-caption">{mission.progress} % d’avancement</small>
+        <small className="progress-caption">
+          {t.demo.dashboard.progressCaption(mission.progress)}
+        </small>
       </div>
       <button
         className="mission-action"
         type="button"
         onClick={() => onOpenMission(mission)}
       >
-        {mission.offers ? 'Comparer les offres' : 'Examiner le suivi'}
+        {mission.offers
+          ? t.demo.dashboard.compareOffers
+          : t.demo.dashboard.viewTracking}
         <span aria-hidden="true">→</span>
       </button>
     </article>
@@ -205,23 +117,27 @@ function Dashboard({
   onShowMissions: () => void
   onExit: () => void
 }) {
+  const { t } = useI18n()
+  const { categories, missions } = useDemoData(t)
+  const d = t.demo.dashboard
+
   return (
     <>
       <header className="workspace-header" id="dashboard">
         <a className="workspace-brand" href="#dashboard">
           Relais Diaspora
         </a>
-        <nav className="workspace-nav" aria-label="Navigation principale">
-          <a className="current" href="#dashboard">Tableau de bord</a>
-          <button type="button" onClick={onShowMissions}>Mes missions</button>
-          <a href="#escrow">Séquestre</a>
+        <nav className="workspace-nav" aria-label={d.navAria}>
+          <a className="current" href="#dashboard">{d.tabDashboard}</a>
+          <button type="button" onClick={onShowMissions}>{d.tabMissions}</button>
+          <a href="#escrow">{d.tabEscrow}</a>
         </nav>
         <button className="workspace-primary" type="button" onClick={() => onCreateMission()}>
-          <span aria-hidden="true">＋</span> Publier une demande
+          <span aria-hidden="true">＋</span> {d.publishCta}
         </button>
         <div className="workspace-profile">
-          <span>Akouvi K. <small>Client diaspora</small></span>
-          <button type="button" onClick={onExit} aria-label="Quitter le mode démo">
+          <span>Akouvi K. <small>{d.roleClient}</small></span>
+          <button type="button" onClick={onExit} aria-label={t.demo.exitDemoAria}>
             AK
           </button>
         </div>
@@ -230,40 +146,40 @@ function Dashboard({
       <div className="workspace-content">
         <section className="workspace-welcome">
           <div>
-            <p className="workspace-eyebrow">ESPACE DIASPORA · LOMÉ &amp; RÉGIONS</p>
-            <h1>Bonjour, Akouvi</h1>
-            <p>Que faut-il faire au pays aujourd’hui ?</p>
+            <p className="workspace-eyebrow">{d.eyebrow}</p>
+            <h1>{d.hello}</h1>
+            <p>{d.helloSub}</p>
           </div>
           <button className="workspace-primary welcome-action" type="button" onClick={() => onCreateMission()}>
-            <span aria-hidden="true">＋</span> Publier une demande
+            <span aria-hidden="true">＋</span> {d.publishCta}
           </button>
         </section>
 
-        <section className="workspace-stats" aria-label="Résumé du compte de démonstration">
+        <section className="workspace-stats" aria-label={d.statsAria}>
           <article className="workspace-stat balance-stat">
-            <span>Solde séquestre actif (XOF)</span>
+            <span>{d.statEscrow}</span>
             <strong>75 000 FCFA</strong>
-            <small>2 missions en cours · 0 contact exposé</small>
+            <small>{d.statEscrowSub}</small>
             <span className="stat-icon" aria-hidden="true">▣</span>
           </article>
           <article className="workspace-stat offers-stat">
-            <span>Offres en attente</span>
-            <strong>3 offres reçues</strong>
-            <small>Visite de la maison familiale · Agoè</small>
+            <span>{d.statOffers}</span>
+            <strong>{d.statOffersValue}</strong>
+            <small>{d.statOffersSub}</small>
             <span className="stat-icon" aria-hidden="true">✉</span>
           </article>
           <article className="workspace-stat privacy-stat">
-            <span>Protection des données</span>
-            <strong>100 % masqué</strong>
-            <small>Messagerie filtrée &amp; audio sans numéro</small>
+            <span>{d.statPrivacy}</span>
+            <strong>{d.statPrivacyValue}</strong>
+            <small>{d.statPrivacySub}</small>
             <span className="stat-icon" aria-hidden="true">✓</span>
           </article>
         </section>
 
         <section className="workspace-category-section" aria-labelledby="category-title">
           <div className="workspace-section-heading">
-            <h2 id="category-title">Choisir un type de mission</h2>
-            <span>4 catégories certifiées</span>
+            <h2 id="category-title">{d.categoryTitle}</h2>
+            <span>{d.categoryCount}</span>
           </div>
           <div className="workspace-categories">
             {categories.map((category) => (
@@ -284,11 +200,11 @@ function Dashboard({
         <div className="workspace-lower">
           <section className="workspace-missions" id="missions" aria-labelledby="missions-title">
             <div className="workspace-section-heading">
-              <h2 id="missions-title">Missions en cours</h2>
-              <button type="button" onClick={onShowMissions}>Tout voir <span aria-hidden="true">›</span></button>
+              <h2 id="missions-title">{d.missionsTitle}</h2>
+              <button type="button" onClick={onShowMissions}>{d.seeAll} <span aria-hidden="true">›</span></button>
             </div>
             <div className="workspace-mission-list">
-              {demoMissions.map((mission) => (
+              {missions.map((mission) => (
                 <MissionCard key={mission.id} mission={mission} onOpenMission={onOpenMission} />
               ))}
             </div>
@@ -296,36 +212,33 @@ function Dashboard({
 
           <aside className="workspace-sidebar">
             <section className="workspace-alerts">
-              <h2>Activité &amp; sécurité</h2>
+              <h2>{d.activityTitle}</h2>
               <div className="alert-card">
-                <h3>Dernières alertes</h3>
-                <p><span aria-hidden="true">▤</span> Ticket de caisse déposé par Intervenant 4821 <small>Aujourd’hui · 10:42</small></p>
-                <p><span aria-hidden="true">◇</span> 3 nouvelles offres pour Agoè <small>En attente de sélection</small></p>
+                <h3>{d.alertsTitle}</h3>
+                <p><span aria-hidden="true">▤</span> {d.alert1} <small>{d.alert1Time}</small></p>
+                <p><span aria-hidden="true">◇</span> {d.alert2} <small>{d.alert2Time}</small></p>
               </div>
             </section>
             <section className="escrow-card" id="escrow">
-              <h3><span aria-hidden="true">▣</span> Garantie républicaine</h3>
-              <p>Tiers séquestre institutionnel. Fonds protégés jusqu’à la double confirmation et au code de remise.</p>
-              <a href="#escrow">Consulter le coffre séquestre <span aria-hidden="true">→</span></a>
+              <h3><span aria-hidden="true">▣</span> {d.guaranteeTitle}</h3>
+              <p>{d.guaranteeText}</p>
+              <a href="#escrow">{d.guaranteeLink} <span aria-hidden="true">→</span></a>
             </section>
           </aside>
         </div>
 
         <aside className="privacy-notice">
-          <strong>✓ Dispositif anti-contournement républicain</strong>
-          <p>
-            Les échanges et validations restent dans le cadre sécurisé de la plateforme.
-            Aucune coordonnée privée n’est communiquée dans cette démonstration.
-          </p>
-          <small>Conformité RGPD &amp; cadre national togolais du numérique</small>
+          <strong>✓ {d.privacyTitle}</strong>
+          <p>{d.privacyText}</p>
+          <small>{d.privacyNote}</small>
         </aside>
       </div>
 
-      <nav className="workspace-mobile-nav" aria-label="Navigation mobile">
-        <a className="current" href="#dashboard"><span aria-hidden="true">⌂</span>Accueil</a>
-        <button type="button" onClick={onShowMissions}><span aria-hidden="true">⚑</span>Missions</button>
-        <a href="#escrow"><span aria-hidden="true">▣</span>Séquestre</a>
-        <button type="button" onClick={onExit}><span aria-hidden="true">◉</span>Quitter</button>
+      <nav className="workspace-mobile-nav" aria-label={d.mobileNavAria}>
+        <a className="current" href="#dashboard"><span aria-hidden="true">⌂</span>{d.navHome}</a>
+        <button type="button" onClick={onShowMissions}><span aria-hidden="true">⚑</span>{d.navMissions}</button>
+        <a href="#escrow"><span aria-hidden="true">▣</span>{d.tabEscrow}</a>
+        <button type="button" onClick={onExit}><span aria-hidden="true">◉</span>{d.navQuit}</button>
       </nav>
     </>
   )
@@ -340,6 +253,9 @@ function NewMission({
   onCategoryChange: (category: MissionCategory) => void
   onBack: () => void
 }) {
+  const { t, lang } = useI18n()
+  const { categories } = useDemoData(t)
+  const n = t.demo.newMission
   const [draft, setDraft] = useState<MissionDraft>(emptyDraft)
   const [showPreview, setShowPreview] = useState(false)
   const selectedCategory = categories.find((item) => item.id === category) ?? categories[0]
@@ -356,18 +272,18 @@ function NewMission({
   return (
     <section className="new-mission-page">
       <button className="back-link" type="button" onClick={onBack}>
-        <span aria-hidden="true">←</span> Retour au tableau de bord
+        <span aria-hidden="true">←</span> {n.backToDashboard}
       </button>
       <div className="new-mission-heading">
-        <p className="workspace-eyebrow">NOUVELLE MISSION · BROUILLON DE DÉMONSTRATION</p>
-        <h1>Publier une demande</h1>
-        <p>Décrivez le besoin. Les fonds et les coordonnées restent protégés.</p>
+        <p className="workspace-eyebrow">{n.eyebrow}</p>
+        <h1>{n.title}</h1>
+        <p>{n.subtitle}</p>
       </div>
 
       <div className="mission-form-layout">
         <form className="mission-form" onSubmit={previewRequest}>
           <fieldset className="category-picker">
-            <legend>Type de mission</legend>
+            <legend>{n.typeLegend}</legend>
             <div className="category-picker-grid">
               {categories.map((item) => (
                 <button
@@ -385,11 +301,11 @@ function NewMission({
           </fieldset>
 
           <label className="mission-field">
-            <span>Titre de la demande</span>
+            <span>{n.fieldTitle}</span>
             <input
               maxLength={120}
               onChange={(event) => updateDraft('title', event.target.value)}
-              placeholder="Ex. Provisions du mois pour maman"
+              placeholder={n.titlePlaceholder}
               required
               value={draft.title}
             />
@@ -397,20 +313,20 @@ function NewMission({
 
           <div className="mission-form-row">
             <label className="mission-field">
-              <span>Ville ou zone</span>
+              <span>{n.fieldCity}</span>
               <input
                 onChange={(event) => updateDraft('city', event.target.value)}
-                placeholder="Ex. Lomé, Agoè"
+                placeholder={n.cityPlaceholder}
                 required
                 value={draft.city}
               />
             </label>
             <label className="mission-field">
-              <span>Budget maximal (FCFA)</span>
+              <span>{n.fieldBudget}</span>
               <input
                 min="1"
                 onChange={(event) => updateDraft('amount', event.target.value)}
-                placeholder="Ex. 25000"
+                placeholder={n.budgetPlaceholder}
                 required
                 type="number"
                 value={draft.amount}
@@ -419,11 +335,11 @@ function NewMission({
           </div>
 
           <label className="mission-field">
-            <span>Description</span>
+            <span>{n.fieldDescription}</span>
             <textarea
               maxLength={1500}
               onChange={(event) => updateDraft('description', event.target.value)}
-              placeholder="Précisez le résultat attendu et les consignes utiles."
+              placeholder={n.descriptionPlaceholder}
               required
               rows={4}
               value={draft.description}
@@ -434,7 +350,7 @@ function NewMission({
             <span>{selectedCategory.detailLabel}</span>
             <textarea
               onChange={(event) => updateDraft('details', event.target.value)}
-              placeholder="Ajoutez les informations nécessaires à cette catégorie."
+              placeholder={n.fieldDetailsPlaceholder}
               required
               rows={3}
               value={draft.details}
@@ -442,7 +358,7 @@ function NewMission({
           </label>
 
           <label className="mission-field">
-            <span>Date souhaitée (facultative)</span>
+            <span>{n.fieldDate}</span>
             <input
               onChange={(event) => updateDraft('date', event.target.value)}
               type="date"
@@ -450,23 +366,21 @@ function NewMission({
             />
           </label>
 
-          <p className="mission-form-notice">
-            Démonstration uniquement : cette demande ne sera pas enregistrée ni transmise.
-          </p>
+          <p className="mission-form-notice">{n.demoNotice}</p>
           <div className="mission-form-actions">
-            <button className="secondary-action" type="button" onClick={onBack}>Annuler</button>
-            <button className="workspace-primary" type="submit">Prévisualiser la demande →</button>
+            <button className="secondary-action" type="button" onClick={onBack}>{n.cancel}</button>
+            <button className="workspace-primary" type="submit">{n.previewCta}</button>
           </div>
         </form>
 
         <aside className="mission-safety-card">
           <span className="safety-icon" aria-hidden="true">✓</span>
-          <h2>Un parcours protégé</h2>
-          <p>Le paiement est placé sous séquestre. Les coordonnées privées ne sont pas affichées aux intervenants.</p>
+          <h2>{n.safetyTitle}</h2>
+          <p>{n.safetyText}</p>
           <ul>
-            <li>Choisissez une offre avant l’attribution.</li>
-            <li>Suivez les étapes et les preuves dans l’application.</li>
-            <li>Confirmez la remise avec le code prévu.</li>
+            <li>{n.safetyItem1}</li>
+            <li>{n.safetyItem2}</li>
+            <li>{n.safetyItem3}</li>
           </ul>
         </aside>
       </div>
@@ -474,17 +388,15 @@ function NewMission({
       {showPreview && (
         <div className="preview-backdrop" role="presentation">
           <section className="request-preview" role="dialog" aria-modal="true" aria-labelledby="preview-title">
-            <p className="workspace-eyebrow">APERÇU LOCAL · NON ENREGISTRÉ</p>
+            <p className="workspace-eyebrow">{n.previewEyebrow}</p>
             <h2 id="preview-title">{draft.title}</h2>
-            <p>{selectedCategory.title} · {draft.city} · {Number(draft.amount).toLocaleString('fr-FR')} FCFA</p>
+            <p>{selectedCategory.title} · {draft.city} · {Number(draft.amount).toLocaleString(lang === 'en' ? 'en-US' : 'fr-FR')} FCFA</p>
             <p>{draft.description}</p>
             <p><strong>{selectedCategory.detailLabel} :</strong> {draft.details}</p>
-            {draft.date && <p><strong>Date souhaitée :</strong> {draft.date}</p>}
-            <p className="preview-warning">
-              Cet aperçu est temporaire. La demande n’a pas été sauvegardée; le raccordement API viendra après les écrans frontend.
-            </p>
+            {draft.date && <p><strong>{n.desiredDate} :</strong> {draft.date}</p>}
+            <p className="preview-warning">{n.previewWarning}</p>
             <button className="workspace-primary" type="button" onClick={() => setShowPreview(false)}>
-              Fermer l’aperçu
+              {n.closePreview}
             </button>
           </section>
         </div>
@@ -502,48 +414,51 @@ function MissionList({
   onCreateMission: () => void
   onOpenMission: (mission: DemoMission) => void
 }) {
+  const { t, lang } = useI18n()
+  const { missions } = useDemoData(t)
+  const l = t.demo.missionList
   const [filter, setFilter] = useState<'all' | 'active' | 'offers'>('all')
   const [query, setQuery] = useState('')
-  const visibleMissions = demoMissions.filter((mission) => {
+  const visibleMissions = missions.filter((mission) => {
     const matchesFilter = filter === 'all' || (filter === 'offers' ? Boolean(mission.offers) : !mission.offers)
-    const searchText = `${mission.title} ${mission.location} ${mission.id}`.toLocaleLowerCase('fr')
-    return matchesFilter && searchText.includes(query.trim().toLocaleLowerCase('fr'))
+    const searchText = `${mission.title} ${mission.location} ${mission.id}`.toLocaleLowerCase(lang)
+    return matchesFilter && searchText.includes(query.trim().toLocaleLowerCase(lang))
   })
 
   return (
     <section className="mission-list-page">
       <button className="back-link" type="button" onClick={onBack}>
-        <span aria-hidden="true">←</span> Retour au tableau de bord
+        <span aria-hidden="true">←</span> {l.backToDashboard}
       </button>
       <div className="mission-list-heading">
         <div>
-          <p className="workspace-eyebrow">ESPACE CLIENT · DONNÉES DE DÉMONSTRATION</p>
-          <h1>Mes missions</h1>
-          <p>Retrouvez les demandes, les offres reçues et l’avancement des missions.</p>
+          <p className="workspace-eyebrow">{l.eyebrow}</p>
+          <h1>{l.title}</h1>
+          <p>{l.subtitle}</p>
         </div>
         <button className="workspace-primary" type="button" onClick={onCreateMission}>
-          ＋ Publier une demande
+          {l.publishCta}
         </button>
       </div>
 
       <div className="mission-list-controls">
         <label className="mission-search">
-          <span className="visually-hidden">Rechercher une mission</span>
+          <span className="visually-hidden">{l.searchLabel}</span>
           <input
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Rechercher par titre, ville ou référence"
+            placeholder={l.searchPlaceholder}
             type="search"
             value={query}
           />
         </label>
-        <div className="mission-filters" role="group" aria-label="Filtrer les missions">
+        <div className="mission-filters" role="group" aria-label={l.filtersAria}>
           <button
             aria-pressed={filter === 'all'}
             className={filter === 'all' ? 'selected' : ''}
             type="button"
             onClick={() => setFilter('all')}
           >
-            Toutes
+            {l.filterAll}
           </button>
           <button
             aria-pressed={filter === 'active'}
@@ -551,7 +466,7 @@ function MissionList({
             type="button"
             onClick={() => setFilter('active')}
           >
-            En cours
+            {l.filterActive}
           </button>
           <button
             aria-pressed={filter === 'offers'}
@@ -559,13 +474,13 @@ function MissionList({
             type="button"
             onClick={() => setFilter('offers')}
           >
-            Offres reçues
+            {l.filterOffers}
           </button>
         </div>
       </div>
 
       <div className="mission-list-results" aria-live="polite">
-        <p>{visibleMissions.length} mission{visibleMissions.length === 1 ? '' : 's'} affichée{visibleMissions.length === 1 ? '' : 's'}</p>
+        <p>{l.count(visibleMissions.length)}</p>
         {visibleMissions.length ? (
           <div className="workspace-mission-list">
             {visibleMissions.map((mission) => (
@@ -574,8 +489,8 @@ function MissionList({
           </div>
         ) : (
           <div className="empty-missions">
-            <strong>Aucune mission ne correspond à cette recherche.</strong>
-            <span>Modifiez le filtre ou le texte recherché.</span>
+            <strong>{l.emptyTitle}</strong>
+            <span>{l.emptyHint}</span>
           </div>
         )}
       </div>
@@ -590,21 +505,24 @@ function OfferComparison({
   mission: DemoMission
   onBack: () => void
 }) {
+  const { t } = useI18n()
+  const { offers } = useDemoData(t)
+  const o = t.demo.offers
   const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null)
   const [showSelectionNotice, setShowSelectionNotice] = useState(false)
 
   return (
     <section className="offers-page">
       <button className="back-link" type="button" onClick={onBack}>
-        <span aria-hidden="true">←</span> Retour aux missions
+        <span aria-hidden="true">←</span> {o.backToMissions}
       </button>
       <div className="new-mission-heading">
-        <p className="workspace-eyebrow">COMPARAISON · APERÇU DE DÉMONSTRATION</p>
-        <h1>Comparer les offres</h1>
-        <p>{mission.title} · {mission.location} · Budget indicatif {mission.amount} FCFA</p>
+        <p className="workspace-eyebrow">{o.eyebrow}</p>
+        <h1>{o.title}</h1>
+        <p>{o.budgetHint(mission.title, mission.location, mission.amount)}</p>
       </div>
-      <div className="offer-cards" role="group" aria-label="Offres reçues">
-        {demoOffers.map((offer) => (
+      <div className="offer-cards" role="group" aria-label={o.groupAria}>
+        {offers.map((offer) => (
           <article className="offer-card" key={offer.id}>
             <div className="offer-provider">
               <span className="provider-avatar" aria-hidden="true">
@@ -612,13 +530,13 @@ function OfferComparison({
               </span>
               <div>
                 <h2>{offer.provider}</h2>
-                <p>{offer.location} · Note {offer.rating}/5</p>
+                <p>{offer.location} · {o.rating(offer.rating)}</p>
               </div>
             </div>
             <p className="offer-message">{offer.message}</p>
             <div className="offer-facts">
-              <span><small>Proposition</small><strong>{offer.amount} FCFA</strong></span>
-              <span><small>Délai estimé</small><strong>{offer.days} jour{offer.days > 1 ? 's' : ''}</strong></span>
+              <span><small>{o.proposal}</small><strong>{offer.amount} FCFA</strong></span>
+              <span><small>{o.estimatedDelay}</small><strong>{o.days(offer.days)}</strong></span>
             </div>
             <button
               aria-pressed={selectedOfferId === offer.id}
@@ -629,7 +547,7 @@ function OfferComparison({
                 setShowSelectionNotice(false)
               }}
             >
-              {selectedOfferId === offer.id ? 'Offre sélectionnée pour aperçu' : 'Sélectionner pour aperçu'}
+              {selectedOfferId === offer.id ? o.selected : o.selectForPreview}
             </button>
           </article>
         ))}
@@ -637,7 +555,7 @@ function OfferComparison({
       <div className="offer-action-row">
         {showSelectionNotice && (
           <p className="offer-demo-notice" role="status">
-            Aperçu uniquement : aucune offre n’a été acceptée et aucun fonds n’a été engagé.
+            {o.notice}
           </p>
         )}
         <button
@@ -646,7 +564,7 @@ function OfferComparison({
           type="button"
           onClick={() => setShowSelectionNotice(true)}
         >
-          Prévisualiser le choix
+          {o.previewCta}
         </button>
       </div>
     </section>
@@ -660,25 +578,27 @@ function MissionDetail({
   mission: DemoMission
   onBack: () => void
 }) {
-  const steps = ['Publiée', 'Attribuée', 'En cours', 'Preuve soumise', 'Terminée']
+  const { t } = useI18n()
+  const d = t.demo.detail
+  const steps = d.steps
 
   return (
     <section className="mission-detail-page">
       <button className="back-link" type="button" onClick={onBack}>
-        <span aria-hidden="true">←</span> Retour aux missions
+        <span aria-hidden="true">←</span> {d.backToMissions}
       </button>
       <div className="detail-title-row">
         <div>
-          <p className="workspace-eyebrow">MISSION #{mission.id} · DÉMONSTRATION</p>
+          <p className="workspace-eyebrow">{d.eyebrow(mission.id)}</p>
           <h1>{mission.title}</h1>
-          <p>{mission.location} · {mission.amount} FCFA en séquestre</p>
+          <p>{mission.location} · {d.escrowHint(mission.amount)}</p>
         </div>
         <span className="mission-status">{mission.status}</span>
       </div>
       <article className="detail-progress-card">
         <div className="workspace-section-heading">
-          <h2>Avancement de la mission</h2>
-          <span>Étape {Math.max(1, Math.round(mission.progress / 20))} sur 5</span>
+          <h2>{d.progressTitle}</h2>
+          <span>{d.stepOf(Math.max(1, Math.round(mission.progress / 20)), 5)}</span>
         </div>
         <ol className="mission-timeline">
           {steps.map((step, index) => {
@@ -697,23 +617,25 @@ function MissionDetail({
           })}
         </ol>
         <div className="detail-demo-note">
-          <strong>Écran de suivi en démonstration</strong>
-          <span>Les preuves et changements d’étape ne sont pas chargés ni sauvegardés.</span>
+          <strong>{d.demoNoteTitle}</strong>
+          <span>{d.demoNoteText}</span>
         </div>
       </article>
       <div className="detail-actions">
-        <button className="secondary-action" type="button" disabled>Messagerie — étape suivante</button>
-        <button className="workspace-primary" type="button" disabled>Code de remise — étape suivante</button>
+        <button className="secondary-action" type="button" disabled>{d.chatAction}</button>
+        <button className="workspace-primary" type="button" disabled>{d.codeAction}</button>
       </div>
     </section>
   )
 }
 
 export default function DemoWorkspace({ onExit }: DemoWorkspaceProps) {
+  const { t } = useI18n()
+  const { missions } = useDemoData(t)
   const [screen, setScreen] = useState<DemoScreen>('dashboard')
   const [demoRole, setDemoRole] = useState<'client' | 'provider'>('client')
   const [category, setCategory] = useState<MissionCategory>('errands')
-  const [selectedMission, setSelectedMission] = useState(demoMissions[0])
+  const [selectedMission, setSelectedMission] = useState(missions[0])
 
   function changeDemoRole(event: ChangeEvent<HTMLSelectElement>) {
     if (event.target.value === 'client' || event.target.value === 'provider') {
@@ -750,15 +672,15 @@ export default function DemoWorkspace({ onExit }: DemoWorkspaceProps) {
   return (
     <main className="demo-workspace">
       <div className="demo-banner">
-        Mode démo · données fictives · aucune action n’est enregistrée
+        {t.demo.banner}
         <label className="demo-role-switch">
-          Profil
+          {t.demo.profileLabel}
           <select onChange={changeDemoRole} value={demoRole}>
-            <option value="client">Client diaspora</option>
-            <option value="provider">Intervenant local</option>
+            <option value="client">{t.demo.roleClient}</option>
+            <option value="provider">{t.demo.roleProvider}</option>
           </select>
         </label>
-        <button type="button" onClick={onExit}>Retour à la connexion</button>
+        <button type="button" onClick={onExit}>{t.demo.backToLogin}</button>
       </div>
       {demoRole === 'provider' ? (
         <ProviderDemo />
@@ -791,7 +713,7 @@ export default function DemoWorkspace({ onExit }: DemoWorkspaceProps) {
         <MissionDetail mission={selectedMission} onBack={showMissions} />
       )}
       <footer className="workspace-footer">
-        Relais Diaspora · Démonstration frontend · Aucune donnée réelle
+        {t.demo.footer}
       </footer>
     </main>
   )

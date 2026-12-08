@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useI18n } from './i18n.tsx'
 import './LandingPage.css'
 
 type LandingPageProps = {
   onLogin: () => void
   onDemo: () => void
 }
-
-type Lang = 'fr' | 'en'
-type Theme = 'dark' | 'light'
 
 const STRINGS = {
   fr: {
@@ -140,6 +138,8 @@ const STRINGS = {
     footer: 'Relais Diaspora · Togo',
     footerTag: 'Un parcours sécurisé pour vos missions',
     footerProject: 'Projet pédagogique',
+    themeToLight: 'Activer le mode clair',
+    themeToDark: 'Activer le mode sombre',
   },
   en: {
     nav: {
@@ -271,6 +271,8 @@ const STRINGS = {
     footer: 'Relais Diaspora · Togo',
     footerTag: 'A secure journey for your missions',
     footerProject: 'Academic project',
+    themeToLight: 'Switch to light mode',
+    themeToDark: 'Switch to dark mode',
   },
 } as const
 
@@ -326,24 +328,9 @@ function MoonIcon() {
 
 export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [lang, setLang] = useState<Lang>(() => {
-    const saved = localStorage.getItem('relais-lang')
-    return saved === 'en' ? 'en' : 'fr'
-  })
-  const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem('relais-theme')
-    return saved === 'light' ? 'light' : 'dark'
-  })
+  const { lang, setLang, theme, setTheme } = useI18n()
 
   const t = STRINGS[lang]
-
-  useEffect(() => {
-    localStorage.setItem('relais-lang', lang)
-  }, [lang])
-
-  useEffect(() => {
-    localStorage.setItem('relais-theme', theme)
-  }, [theme])
 
   useEffect(() => {
     const elements = document.querySelectorAll('.lp-reveal')
@@ -400,8 +387,8 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
             <button
               className="lp-theme-btn"
               type="button"
-              onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
-              aria-label={theme === 'dark' ? 'Activer le mode clair' : 'Activer le mode sombre'}
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              aria-label={theme === 'dark' ? t.themeToLight : t.themeToDark}
             >
               {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
             </button>

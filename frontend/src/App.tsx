@@ -3,6 +3,7 @@ import AuthenticatedWorkspace from './AuthenticatedWorkspace.tsx'
 import DemoWorkspace from './DemoWorkspace.tsx'
 import { ErrorPage } from './ErrorPages.tsx'
 import LandingPage from './LandingPage.tsx'
+import { useI18n } from './i18n.tsx'
 import './App.css'
 
 type AuthMode = 'login' | 'register'
@@ -110,6 +111,7 @@ function BrandMark() {
 }
 
 function App() {
+  const { t } = useI18n()
   const [authSession, setAuthSession] = useState(readStoredSession)
   const [mode, setMode] = useState<AuthMode>('login')
   const [isDemoMode, setIsDemoMode] = useState(false)
@@ -185,22 +187,22 @@ function App() {
     setSuccessMessage('')
 
     if (isRegistering && password !== passwordConfirmation) {
-      setErrorMessage('Les deux mots de passe ne correspondent pas.')
+      setErrorMessage(t.auth.errPasswordMismatch)
       return
     }
 
     if (isRegistering && !acceptedTerms) {
-      setErrorMessage('Accepte les conditions pour créer ton compte.')
+      setErrorMessage(t.auth.errTermsRequired)
       return
     }
 
     if (isProviderRegistration && !identityDocument) {
-      setErrorMessage('Ajoute une pièce d’identité pour envoyer ta candidature.')
+      setErrorMessage(t.auth.errIdDocumentRequired)
       return
     }
 
     if (identityDocument && identityDocument.size > 5 * 1024 * 1024) {
-      setErrorMessage('Le fichier doit faire 5 Mo maximum.')
+      setErrorMessage(t.auth.errFileTooLarge)
       return
     }
 
@@ -231,13 +233,11 @@ function App() {
       const payload: unknown = await response.json()
 
       if (!response.ok) {
-        throw new Error(
-          getErrorMessage(payload) || 'La demande a échoué. Vérifie les informations saisies.',
-        )
+        throw new Error(getErrorMessage(payload) || t.auth.errRequestFailed)
       }
 
       if (!isAuthResponse(payload)) {
-        throw new Error('Le serveur a répondu dans un format inattendu.')
+        throw new Error(t.auth.errBadResponse)
       }
 
       let authenticatedUser = payload.data.user
@@ -259,22 +259,16 @@ function App() {
         if (!applicationResponse.ok) {
           const reason = getErrorMessage(applicationPayload)
           throw new Error(
-            `Compte créé, mais candidature non envoyée${reason ? ` : ${reason}` : '.'}`,
+            `${t.auth.errApplyFailed}${reason ? ` : ${reason}` : '.'}`,
           )
         }
 
         authenticatedUser = { ...authenticatedUser, provider_status: 'PENDING' }
-        setSuccessMessage(
-          'Compte créé. Ta candidature prestataire a été envoyée et attend la validation.',
-        )
+        setSuccessMessage(t.auth.okProviderApplied)
       } else if (isRegistering) {
-        setSuccessMessage(
-          'Compte créé. Tu pourras suivre tes missions depuis ton espace Relais Diaspora.',
-        )
+        setSuccessMessage(t.auth.okRegistered)
       } else {
-        setSuccessMessage(
-          `Bienvenue ${payload.data.user.display_name}. La connexion est réussie.`,
-        )
+        setSuccessMessage(t.auth.okLoggedIn(payload.data.user.display_name))
       }
 
       sessionStorage.setItem('relais-diaspora-token', payload.data.token)
@@ -286,9 +280,7 @@ function App() {
         return
       }
       setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : 'Impossible de contacter le serveur. Réessaie dans un instant.',
+        error instanceof Error ? error.message : t.auth.errNetwork,
       )
     } finally {
       setIsSubmitting(false)
@@ -301,21 +293,21 @@ function App() {
 
       <section
         className={`auth-container${isRegistering ? ' active' : ''}`}
-        aria-label="Accès à Relais Diaspora"
+        aria-label={t.auth.accessLabel}
       >
         <div className="form-box login">
           <form className="auth-form" onSubmit={submitForm}>
-            <h1 className="form-title">Connexion</h1>
-            <p className="form-subtitle">Accédez à vos missions et au suivi séquestre</p>
+            <h1 className="form-title">{t.auth.loginTitle}</h1>
+            <p className="form-subtitle">{t.auth.loginSubtitle}</p>
 
-            <div className="role-pills" role="group" aria-label="Profil de connexion">
+            <div className="role-pills" role="group" aria-label={t.auth.loginRoleGroup}>
               <button
                 className={loginAccountType === 'client' ? 'role-option selected' : 'role-option'}
                 type="button"
                 aria-pressed={loginAccountType === 'client'}
                 onClick={() => setLoginAccountType('client')}
               >
-                Client diaspora
+                {t.auth.roleClient}
               </button>
               <button
                 className={
@@ -325,17 +317,17 @@ function App() {
                 aria-pressed={loginAccountType === 'provider'}
                 onClick={() => setLoginAccountType('provider')}
               >
-                Prestataire local
+                {t.auth.roleProvider}
               </button>
             </div>
 
             <label className="input-box">
-              <span className="visually-hidden">Adresse e-mail privée</span>
+              <span className="visually-hidden">{t.auth.emailLabel}</span>
               <input
                 autoComplete="email"
                 name="login_email"
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="Adresse e-mail privée"
+                placeholder={t.auth.emailLabel}
                 required
                 type="email"
                 value={email}
@@ -343,23 +335,25 @@ function App() {
             </label>
 
             <label className="input-box">
-              <span className="visually-hidden">Mot de passe</span>
+              <span className="visually-hidden">{t.auth.passwordLabel}</span>
               <input
                 autoComplete="current-password"
                 name="login_password"
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="Mot de passe"
+                placeholder={t.auth.passwordLabel}
                 required
                 type={showPassword ? 'text' : 'password'}
                 value={password}
               />
               <button
-                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                aria-label={
+                  showPassword ? t.auth.hidePassword : t.auth.showPassword
+                }
                 className="toggle-pass"
                 type="button"
                 onClick={() => setShowPassword((visible) => !visible)}
               >
-                {showPassword ? 'Cacher' : 'Voir'}
+                {showPassword ? t.auth.hide : t.auth.show}
               </button>
             </label>
 
@@ -367,11 +361,9 @@ function App() {
               <button
                 className="text-button"
                 type="button"
-                onClick={() =>
-                  setErrorMessage('La récupération du mot de passe n’est pas encore disponible.')
-                }
+                onClick={() => setErrorMessage(t.auth.forgotUnavailable)}
               >
-                Mot de passe oublié ?
+                {t.auth.forgotPassword}
               </button>
             </div>
 
@@ -387,24 +379,24 @@ function App() {
             )}
 
             <button className="submit-btn" disabled={isSubmitting} type="submit">
-              {isSubmitting ? 'Veuillez patienter…' : 'Se connecter'}
+              {isSubmitting ? t.auth.submitting : t.auth.submitLogin}
             </button>
           </form>
         </div>
 
         <div className="form-box register">
           <form className="auth-form" onSubmit={submitForm}>
-            <h1 className="form-title">Inscription</h1>
-            <p className="form-subtitle">Créez votre espace sans exposer vos contacts</p>
+            <h1 className="form-title">{t.auth.registerTitle}</h1>
+            <p className="form-subtitle">{t.auth.registerSubtitle}</p>
 
-            <div className="role-pills" role="group" aria-label="Profil à créer">
+            <div className="role-pills" role="group" aria-label={t.auth.registerRoleGroup}>
               <button
                 className={accountType === 'client' ? 'role-option selected' : 'role-option'}
                 type="button"
                 aria-pressed={accountType === 'client'}
                 onClick={() => setAccountType('client')}
               >
-                Client diaspora
+                {t.auth.roleClient}
               </button>
               <button
                 className={accountType === 'provider' ? 'role-option selected' : 'role-option'}
@@ -412,30 +404,30 @@ function App() {
                 aria-pressed={accountType === 'provider'}
                 onClick={() => setAccountType('provider')}
               >
-                Prestataire local
+                {t.auth.roleProvider}
               </button>
             </div>
 
             <label className="input-box">
-              <span className="visually-hidden">Pseudonyme public</span>
+              <span className="visually-hidden">{t.auth.displayNameLabel}</span>
               <input
                 autoComplete="nickname"
                 maxLength={80}
                 name="display_name"
                 onChange={(event) => setDisplayName(event.target.value)}
-                placeholder="Pseudonyme public"
+                placeholder={t.auth.displayNameLabel}
                 required
                 value={displayName}
               />
             </label>
 
             <label className="input-box">
-              <span className="visually-hidden">Adresse e-mail privée</span>
+              <span className="visually-hidden">{t.auth.emailLabel}</span>
               <input
                 autoComplete="email"
                 name="register_email"
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="Adresse e-mail privée"
+                placeholder={t.auth.emailLabel}
                 required
                 type="email"
                 value={email}
@@ -443,35 +435,37 @@ function App() {
             </label>
 
             <label className="input-box">
-              <span className="visually-hidden">Mot de passe</span>
+              <span className="visually-hidden">{t.auth.passwordLabel}</span>
               <input
                 autoComplete="new-password"
                 minLength={8}
                 name="register_password"
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="Mot de passe (8 caractères minimum)"
+                placeholder={t.auth.passwordHint}
                 required
                 type={showPassword ? 'text' : 'password'}
                 value={password}
               />
               <button
-                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                aria-label={
+                  showPassword ? t.auth.hidePassword : t.auth.showPassword
+                }
                 className="toggle-pass"
                 type="button"
                 onClick={() => setShowPassword((visible) => !visible)}
               >
-                {showPassword ? 'Cacher' : 'Voir'}
+                {showPassword ? t.auth.hide : t.auth.show}
               </button>
             </label>
 
             <label className="input-box">
-              <span className="visually-hidden">Confirmer le mot de passe</span>
+              <span className="visually-hidden">{t.auth.passwordConfirmLabel}</span>
               <input
                 autoComplete="new-password"
                 minLength={8}
                 name="password_confirmation"
                 onChange={(event) => setPasswordConfirmation(event.target.value)}
-                placeholder="Confirmer le mot de passe"
+                placeholder={t.auth.passwordConfirmLabel}
                 required
                 type={showPassword ? 'text' : 'password'}
                 value={passwordConfirmation}
@@ -480,7 +474,7 @@ function App() {
 
             {isProviderRegistration && (
               <label className="file-field">
-                <span>Pièce d’identité (PDF, JPG ou PNG, 5 Mo maximum)</span>
+                <span>{t.auth.idDocumentLabel}</span>
                 <input
                   accept=".pdf,.jpg,.jpeg,.png,.webp"
                   name="id_document"
@@ -498,10 +492,7 @@ function App() {
                 required
                 type="checkbox"
               />
-              <span>
-                J’accepte le traitement minimal de mes données et la charte
-                anti-contournement.
-              </span>
+              <span>{t.auth.consent}</span>
             </label>
 
             {errorMessage && (
@@ -516,40 +507,40 @@ function App() {
             )}
 
             <button className="submit-btn" disabled={isSubmitting} type="submit">
-              {isSubmitting ? 'Veuillez patienter…' : 'Créer mon compte'}
+              {isSubmitting ? t.auth.submitting : t.auth.submitRegister}
             </button>
           </form>
         </div>
 
         <div className="toggle-box">
           <div className="toggle-panel toggle-left" aria-hidden={isRegistering}>
-            <span className="brand-tag">Relais Diaspora · Togo</span>
-            <h2>Bienvenue !</h2>
-            <p>Vous n’avez pas encore de compte pour publier ou réaliser une mission ?</p>
+            <span className="brand-tag">{t.auth.footerBrand}</span>
+            <h2>{t.auth.toggleWelcomeTitle}</h2>
+            <p>{t.auth.toggleWelcomeText}</p>
             <button className="ghost-btn" type="button" onClick={() => changeMode('register')}>
-              S’inscrire
+              {t.auth.toggleRegister}
             </button>
           </div>
           <div className="toggle-panel toggle-right" aria-hidden={!isRegistering}>
-            <span className="brand-tag">Relais Diaspora · Togo</span>
-            <h2>Bon retour !</h2>
-            <p>Vous avez déjà un compte actif ? Connectez-vous pour suivre vos missions.</p>
+            <span className="brand-tag">{t.auth.footerBrand}</span>
+            <h2>{t.auth.toggleBackTitle}</h2>
+            <p>{t.auth.toggleBackText}</p>
             <button className="ghost-btn" type="button" onClick={() => changeMode('login')}>
-              Se connecter
+              {t.auth.toggleLogin}
             </button>
           </div>
         </div>
       </section>
 
       <button className="demo-entry" type="button" onClick={() => setIsDemoMode(true)}>
-        Explorer le tableau de bord en démo <span>(données fictives, rien n’est enregistré)</span>
+        {t.auth.demoEntry} <span>{t.auth.demoEntryNote}</span>
       </button>
 
       <footer className="page-footer">
         <BrandMark />
-        <span>Relais Diaspora · Togo</span>
+        <span>{t.auth.footerBrand}</span>
         <span className="footer-divider" aria-hidden="true">·</span>
-        <span>Un parcours sécurisé pour vos missions</span>
+        <span>{t.auth.footerTag}</span>
       </footer>
     </main>
   )
