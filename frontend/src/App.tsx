@@ -111,7 +111,7 @@ function BrandMark() {
 }
 
 function App() {
-  const { t } = useI18n()
+  const { t, lang, setLang, theme, setTheme } = useI18n()
   const [authSession, setAuthSession] = useState(readStoredSession)
   const [mode, setMode] = useState<AuthMode>('login')
   const [isDemoMode, setIsDemoMode] = useState(false)
@@ -156,7 +156,14 @@ function App() {
   }
 
   if (isDemoMode) {
-    return <DemoWorkspace onExit={() => setIsDemoMode(false)} />
+    return (
+      <DemoWorkspace
+        onExit={() => {
+          setIsDemoMode(false)
+          setShowLanding(true)
+        }}
+      />
+    )
   }
 
   if (authSession) {
@@ -289,6 +296,63 @@ function App() {
 
   return (
     <main className="auth-page">
+      <div className="auth-bg" aria-hidden="true">
+        <video
+          className="auth-bg-video"
+          autoPlay
+          loop
+          muted
+          playsInline
+          poster=""
+          src="https://res.cloudinary.com/ohiqyayo/video/upload/v1796751260/togo_hqjpwq.mp4"
+        />
+        <div className="auth-bg-overlay" />
+        <div className="auth-bg-glow auth-bg-glow-green" />
+        <div className="auth-bg-glow auth-bg-glow-gold" />
+        <div className="auth-bg-glow auth-bg-glow-red" />
+      </div>
+
+      <div className="auth-topbar">
+        <button
+          className="auth-back-btn"
+          type="button"
+          onClick={() => setShowLanding(true)}
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+            strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 18l-6-6 6-6" />
+          </svg>
+          {t.auth.backToSite}
+        </button>
+        <div className="auth-toggles" role="group" aria-label={t.demo.langAria}>
+          <button
+            className={lang === 'fr' ? 'auth-toggle-btn active' : 'auth-toggle-btn'}
+            type="button"
+            aria-pressed={lang === 'fr'}
+            onClick={() => setLang('fr')}
+          >
+            FR
+          </button>
+          <button
+            className={lang === 'en' ? 'auth-toggle-btn active' : 'auth-toggle-btn'}
+            type="button"
+            aria-pressed={lang === 'en'}
+            onClick={() => setLang('en')}
+          >
+            EN
+          </button>
+          <button
+            className="auth-toggle-btn auth-theme-btn"
+            type="button"
+            aria-label={theme === 'dark' ? t.demo.themeToLight : t.demo.themeToDark}
+            title={theme === 'dark' ? t.demo.themeToLight : t.demo.themeToDark}
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          >
+            {theme === 'dark' ? '☀' : '☾'}
+          </button>
+        </div>
+      </div>
+
       <div className="national-stripe" aria-hidden="true" />
 
       <section
