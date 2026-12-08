@@ -964,6 +964,63 @@
   }
 }
 
+@media (max-width: 560px) {
+  .lp-nav {
+    gap: 10px;
+    padding: 10px 14px;
+  }
+
+  .lp-brand {
+    font-size: 15px;
+    gap: 8px;
+  }
+
+  .lp-brand img {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+
+  .lp-brand span {
+    display: none;
+  }
+
+  .lp-nav-actions {
+    gap: 8px;
+  }
+
+  .lp-toggles {
+    gap: 4px;
+    padding: 3px;
+    margin-right: 2px;
+  }
+
+  .lp-lang-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .lp-theme-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .lp-nav .lp-btn--primary {
+    padding: 8px 12px;
+    font-size: 13px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  .lp-burger {
+    padding: 4px;
+  }
+
+  .lp-burger span {
+    width: 20px;
+  }
+}
+
 /* ---------- Bandeau drapeau togolais ---------- */
 .lp-flag-strip {
   position: relative;
