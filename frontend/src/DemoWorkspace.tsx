@@ -237,6 +237,7 @@ function Dashboard({
       <nav className="workspace-mobile-nav" aria-label={d.mobileNavAria}>
         <a className="current" href="#dashboard"><span aria-hidden="true">⌂</span>{d.navHome}</a>
         <button type="button" onClick={onShowMissions}><span aria-hidden="true">⚑</span>{d.navMissions}</button>
+        <button type="button" className="nav-publish" onClick={() => onCreateMission()}><span aria-hidden="true">＋</span>{d.navPublish}</button>
         <a href="#escrow"><span aria-hidden="true">▣</span>{d.tabEscrow}</a>
         <button type="button" onClick={onExit}><span aria-hidden="true">◉</span>{d.navQuit}</button>
       </nav>

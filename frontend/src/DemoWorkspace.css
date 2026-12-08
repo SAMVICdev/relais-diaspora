@@ -1413,7 +1413,7 @@
     bottom: 0;
     left: 0;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     min-height: 64px;
     padding: 6px 8px max(6px, env(safe-area-inset-bottom));
     border-top: 1px solid #e1e9e3;
@@ -1439,6 +1439,11 @@
 
   .workspace-mobile-nav a.current {
     color: #087354;
+    font-weight: 700;
+  }
+
+  .workspace-mobile-nav .nav-publish {
+    color: #006a4e;
     font-weight: 700;
   }
 
