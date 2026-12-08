@@ -1,0 +1,38 @@
+# Relais Diaspora — SPA + PWA sur Apache (Hostinger)
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Ne pas réécrire les fichiers et dossiers existants (assets, icônes, manifest…)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Tout le reste → index.html (routage SPA)
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# En-têtes PWA / cache
+<IfModule mod_headers.c>
+  # Le manifest et la page d'accueil ne doivent jamais être mis en cache
+  <FilesMatch "^(index\.html|manifest\.webmanifest|registerSW\.js|sw\.js)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+
+  # Les assets fingerprintés (hash dans le nom) sont immuables → cache long
+  <FilesMatch "\.(js|css|png|jpg|jpeg|svg|webp|woff2?|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # Le service worker doit se mettre à jour à chaque chargement
+  <FilesMatch "^(sw\.js|dev-sw\.js.*|workbox-.*\.js)$">
+    Header set Cache-Control "no-cache"
+    Header set Service-Worker-Allowed "/"
+  </FilesMatch>
+
+  # En-têtes de sécurité de base
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

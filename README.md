@@ -164,6 +164,7 @@ Le dossier complet est dans [`docs/maquette/`](docs/maquette/).
 - [Modèle de données](docs/modele-donnees.md) — modèle de données
 - [Rôles et périmètre](docs/roles-et-perimetre.md) — rôles et périmètre fonctionnel
 - [Cahier des charges](docs/cahier-des-charges-relais-diaspora-8-jours-6b0c94eecdc4d779171809.pdf)
+- [Déploiement Hostinger](docs/deploiement-hostinger.md) — mise en ligne frontend + backend sur hébergement mutualisé
 
 ## 📄 Licence
 
