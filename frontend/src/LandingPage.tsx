@@ -503,7 +503,7 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
               </button>
             )}
           </div>
-          {showInstallHint && <p className="lp-install-hint lp-reveal">{t.install.hint}</p>}
+          {showInstallHint && <p className="lp-install-hint">{t.install.hint}</p>}
           <dl className="lp-stats">
             <div><dt>{t.hero.stat1v}</dt><dd>{t.hero.stat1l}</dd></div>
             <div><dt>{t.hero.stat2v}</dt><dd>{t.hero.stat2l}</dd></div>
@@ -621,7 +621,7 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
             </button>
           )}
         </div>
-        {showInstallHint && <p className="lp-install-hint lp-reveal">{t.install.hint}</p>}
+        {showInstallHint && <p className="lp-install-hint">{t.install.hint}</p>}
       </section>
 
       <footer className="lp-footer">

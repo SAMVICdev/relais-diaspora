@@ -1314,7 +1314,16 @@
 .lp-install-hint {
   max-width: 560px;
   margin: 18px auto 0;
-  color: var(--lp-muted);
+  padding: 14px 18px;
+  border: 1px solid rgba(255, 206, 0, 0.35);
+  border-radius: 14px;
+  color: var(--lp-text);
+  background: rgba(255, 206, 0, 0.08);
   font-size: 13px;
   line-height: 1.6;
+  text-align: center;
+}
+
+.lp-install-hint::before {
+  content: '📲 ';
 }
