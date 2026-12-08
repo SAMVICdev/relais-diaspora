@@ -10,7 +10,7 @@
     background:
       radial-gradient(1200px 600px at 80% -10%, rgba(212, 175, 55, .14), transparent 60%),
       radial-gradient(900px 500px at -10% 110%, rgba(30, 90, 140, .16), transparent 55%),
-      linear-gradient(160deg, #0d1526 0%, #101d33 55%, #0a1120 100%);
+      linear-gradient(160deg, #04180f 0%, #0a2e1f 55%, #04180f 100%);
     overflow: hidden;
   }
   .blob {
@@ -18,9 +18,9 @@
     opacity: .35; pointer-events: none;
     animation: float 14s ease-in-out infinite;
   }
-  .blob-1 { width: 340px; height: 340px; top: -80px; left: -60px; background: #d4af37; }
-  .blob-2 { width: 280px; height: 280px; bottom: -60px; right: -40px; background: #2f6db3; animation-delay: -5s; animation-duration: 18s; }
-  .blob-3 { width: 200px; height: 200px; top: 40%; left: 55%; background: #7a4fd0; opacity: .22; animation-delay: -9s; animation-duration: 20s; }
+  .blob-1 { width: 340px; height: 340px; top: -80px; left: -60px; background: #ffce00; }
+  .blob-2 { width: 280px; height: 280px; bottom: -60px; right: -40px; background: #006a4e; animation-delay: -5s; animation-duration: 18s; }
+  .blob-3 { width: 200px; height: 200px; top: 40%; left: 55%; background: #d21034; opacity: .22; animation-delay: -9s; animation-duration: 20s; }
   @keyframes float {
     0%, 100% { transform: translate(0, 0) scale(1); }
     33% { transform: translate(40px, -30px) scale(1.08); }
@@ -38,7 +38,7 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
   .visual { position: relative; width: 120px; height: 120px; margin: 0 auto 20px; }
-  .icon { width: 100%; height: 100%; color: #e8b64c; animation: shake .9s ease-in-out infinite; }
+  .icon { width: 100%; height: 100%; color: #ffce00; animation: shake .9s ease-in-out infinite; }
   @keyframes shake {
     0%, 100% { transform: rotate(0); }
     20% { transform: rotate(-9deg) translateX(-4px); }
@@ -56,7 +56,7 @@
   p { margin: 0 0 26px; font-size: 15px; line-height: 1.6; color: rgba(238,242,248,.72); }
   a.btn {
     display: inline-block; padding: 12px 24px; border-radius: 12px;
-    background: linear-gradient(135deg, #d4af37, #b8902a); color: #1a1408;
+    background: linear-gradient(135deg, #ffce00, #d9ad00); color: #1a1408;
     font-weight: 600; font-size: 15px; text-decoration: none;
     box-shadow: 0 8px 20px rgba(212,175,55,.3);
     transition: transform .18s ease, box-shadow .18s ease;

@@ -122,6 +122,16 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
 
       <section className="lp-hero" id="top">
         <div className="lp-hero-bg" aria-hidden="true">
+          <video
+            className="lp-hero-video"
+            src="https://res.cloudinary.com/ohiqyayo/video/upload/v1796751260/togo_hqjpwq.mp4"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+          />
+          <span className="lp-hero-overlay" />
           <span className="lp-blob lp-blob--1" />
           <span className="lp-blob lp-blob--2" />
           <span className="lp-blob lp-blob--3" />
