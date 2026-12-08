@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import AuthenticatedWorkspace from './AuthenticatedWorkspace.tsx'
 import DemoWorkspace from './DemoWorkspace.tsx'
 import { ErrorPage } from './ErrorPages.tsx'
+import LandingPage from './LandingPage.tsx'
 import './App.css'
 
 type AuthMode = 'login' | 'register'
@@ -119,6 +120,7 @@ function App() {
   const [errorMessage, setErrorMessage] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
   const [serverUnreachable, setServerUnreachable] = useState(false)
+  const [showLanding, setShowLanding] = useState(true)
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -128,6 +130,18 @@ function App() {
 
   const isRegistering = mode === 'register'
   const isProviderRegistration = isRegistering && accountType === 'provider'
+
+  if (showLanding) {
+    return (
+      <LandingPage
+        onLogin={() => setShowLanding(false)}
+        onDemo={() => {
+          setShowLanding(false)
+          setIsDemoMode(true)
+        }}
+      />
+    )
+  }
 
   if (serverUnreachable) {
     return (
@@ -150,6 +164,7 @@ function App() {
           sessionStorage.removeItem('relais-diaspora-token')
           sessionStorage.removeItem('relais-diaspora-user')
           setAuthSession(null)
+          setShowLanding(true)
         }}
         token={authSession.token}
         user={authSession.user}
