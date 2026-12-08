@@ -630,7 +630,7 @@ function MissionDetail({
 }
 
 export default function DemoWorkspace({ onExit }: DemoWorkspaceProps) {
-  const { t } = useI18n()
+  const { t, lang, setLang, theme, setTheme } = useI18n()
   const { missions } = useDemoData(t)
   const [screen, setScreen] = useState<DemoScreen>('dashboard')
   const [demoRole, setDemoRole] = useState<'client' | 'provider'>('client')
@@ -680,6 +680,33 @@ export default function DemoWorkspace({ onExit }: DemoWorkspaceProps) {
             <option value="provider">{t.demo.roleProvider}</option>
           </select>
         </label>
+        <div className="demo-toggles" role="group" aria-label={t.demo.langAria}>
+          <button
+            className={lang === 'fr' ? 'demo-toggle-btn active' : 'demo-toggle-btn'}
+            type="button"
+            aria-pressed={lang === 'fr'}
+            onClick={() => setLang('fr')}
+          >
+            FR
+          </button>
+          <button
+            className={lang === 'en' ? 'demo-toggle-btn active' : 'demo-toggle-btn'}
+            type="button"
+            aria-pressed={lang === 'en'}
+            onClick={() => setLang('en')}
+          >
+            EN
+          </button>
+          <button
+            className="demo-toggle-btn demo-theme-btn"
+            type="button"
+            aria-label={theme === 'dark' ? t.demo.themeToLight : t.demo.themeToDark}
+            title={theme === 'dark' ? t.demo.themeToLight : t.demo.themeToDark}
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          >
+            {theme === 'dark' ? '☀' : '☾'}
+          </button>
+        </div>
         <button type="button" onClick={onExit}>{t.demo.backToLogin}</button>
       </div>
       {demoRole === 'provider' ? (

@@ -24,6 +24,15 @@ html {
   background: #f3f7f4;
 }
 
+html[data-theme='dark'] {
+  background: #04180f;
+  color-scheme: dark;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+}
+
 body {
   min-width: 320px;
   min-height: 100vh;

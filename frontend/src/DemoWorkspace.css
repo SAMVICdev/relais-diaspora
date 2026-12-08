@@ -53,6 +53,45 @@
   font-size: 11px;
 }
 
+.demo-toggles {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+}
+
+.demo-toggle-btn {
+  min-width: 30px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.75);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.demo-toggle-btn.active {
+  color: #174e3c;
+  background: #ffcf11;
+}
+
+.demo-toggle-btn.demo-theme-btn {
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .demo-banner {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+}
+
 .workspace-header {
   position: sticky;
   z-index: 5;

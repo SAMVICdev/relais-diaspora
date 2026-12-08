@@ -514,8 +514,16 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
         <p className="lp-section-sub lp-reveal">{t.gallery.sub}</p>
         <div className="lp-gallery">
           {GALLERY_SRCS.map((src, index) => (
-            <figure className="lp-shot lp-reveal" key={src}>
-              <img src={src} alt={t.gallery.alts[index]} loading="lazy" />
+            <figure className="lp-phone lp-reveal" key={src}>
+              <div className="lp-phone-frame">
+                <span className="lp-phone-btn lp-phone-btn--power" aria-hidden="true" />
+                <span className="lp-phone-btn lp-phone-btn--vol-up" aria-hidden="true" />
+                <span className="lp-phone-btn lp-phone-btn--vol-down" aria-hidden="true" />
+                <span className="lp-phone-notch" aria-hidden="true" />
+                <div className="lp-phone-screen">
+                  <img src={src} alt={t.gallery.alts[index]} loading="lazy" />
+                </div>
+              </div>
             </figure>
           ))}
         </div>

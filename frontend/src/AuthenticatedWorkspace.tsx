@@ -192,7 +192,7 @@ export default function AuthenticatedWorkspace({
   token: string
   onLogout: () => void
 }) {
-  const { t, lang } = useI18n()
+  const { t, lang, setLang, theme, setTheme } = useI18n()
   const apiStrings = t.ws.api
   const api = (path: string, options: RequestInit = {}) =>
     requestApi(path, token, apiStrings, options)
@@ -489,9 +489,38 @@ export default function AuthenticatedWorkspace({
           <h1>{ws.greeting(user.display_name)}</h1>
           <p>{roleLabel}</p>
         </div>
-        <button className="workspace-secondary" disabled={busy} onClick={() => void logout()} type="button">
-          {ws.logout}
-        </button>
+        <div className="account-header-actions">
+          <div className="account-toggles" role="group" aria-label={ws.langAria}>
+            <button
+              className={lang === 'fr' ? 'account-toggle-btn active' : 'account-toggle-btn'}
+              type="button"
+              aria-pressed={lang === 'fr'}
+              onClick={() => setLang('fr')}
+            >
+              FR
+            </button>
+            <button
+              className={lang === 'en' ? 'account-toggle-btn active' : 'account-toggle-btn'}
+              type="button"
+              aria-pressed={lang === 'en'}
+              onClick={() => setLang('en')}
+            >
+              EN
+            </button>
+            <button
+              className="account-toggle-btn"
+              type="button"
+              aria-label={theme === 'dark' ? ws.themeToLight : ws.themeToDark}
+              title={theme === 'dark' ? ws.themeToLight : ws.themeToDark}
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            >
+              {theme === 'dark' ? '☀' : '☾'}
+            </button>
+          </div>
+          <button className="workspace-secondary" disabled={busy} onClick={() => void logout()} type="button">
+            {ws.logout}
+          </button>
+        </div>
       </header>
 
       {user.is_restricted && (

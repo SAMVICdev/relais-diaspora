@@ -267,6 +267,61 @@
   color: #eef2f8;
 }
 
+/* ---------- Thème clair (html[data-theme='light']) ---------- */
+html[data-theme='light'] .error-page {
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(255, 206, 0, 0.2), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(0, 106, 78, 0.14), transparent 55%),
+    linear-gradient(160deg, #f1f6f2 0%, #e2efe7 55%, #f1f6f2 100%);
+  color: #0e2a1b;
+}
+
+html[data-theme='light'] .error-blob {
+  opacity: 0.18;
+}
+
+html[data-theme='light'] .error-card {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(14, 42, 27, 0.12);
+  box-shadow: 0 24px 60px rgba(14, 42, 27, 0.14);
+}
+
+html[data-theme='light'] .error-code {
+  color: rgba(14, 42, 27, 0.5);
+}
+
+html[data-theme='light'] .error-page--offline .error-icon {
+  color: #087354;
+}
+
+html[data-theme='light'] .error-icon {
+  color: #b8860b;
+}
+
+html[data-theme='light'] .error-message {
+  color: rgba(14, 42, 27, 0.68);
+}
+
+html[data-theme='light'] .error-btn--secondary {
+  background: rgba(8, 115, 84, 0.1);
+  border-color: rgba(8, 115, 84, 0.4);
+  color: #087354;
+}
+
+html[data-theme='light'] .error-btn--secondary:hover {
+  background: rgba(8, 115, 84, 0.18);
+}
+
+html[data-theme='light'] .error-btn--ghost {
+  border-color: rgba(14, 42, 27, 0.2);
+  color: rgba(14, 42, 27, 0.7);
+}
+
+html[data-theme='light'] .error-btn--ghost:hover {
+  border-color: rgba(14, 42, 27, 0.4);
+  color: #0e2a1b;
+}
+
 @media (max-width: 480px) {
   .error-card {
     padding: 32px 22px 28px;

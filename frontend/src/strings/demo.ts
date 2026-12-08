@@ -37,6 +37,10 @@ export const demo = {
       roleProvider: 'Intervenant local',
       backToLogin: 'Retour à la connexion',
       exitDemoAria: 'Quitter le mode démo',
+      langAria: 'Choisir la langue',
+      themeAria: 'Basculer le thème clair/sombre',
+      themeToLight: 'Activer le mode clair',
+      themeToDark: 'Activer le mode sombre',
       footer: 'Relais Diaspora · Démonstration frontend · Aucune donnée réelle',
       categories: [
         {
@@ -268,6 +272,10 @@ export const demo = {
       roleProvider: 'Local provider',
       backToLogin: 'Back to sign in',
       exitDemoAria: 'Exit demo mode',
+      langAria: 'Choose the language',
+      themeAria: 'Toggle light/dark theme',
+      themeToLight: 'Switch to light mode',
+      themeToDark: 'Switch to dark mode',
       footer: 'Relais Diaspora · Frontend demo · No real data',
       categories: [
         {

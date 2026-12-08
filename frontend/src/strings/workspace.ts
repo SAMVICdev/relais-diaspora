@@ -14,6 +14,9 @@ export const workspace = {
       } as Record<string, string>,
       dayUnit: 'j',
       logout: 'Se déconnecter',
+      langAria: 'Choisir la langue',
+      themeToLight: 'Activer le mode clair',
+      themeToDark: 'Activer le mode sombre',
       restricted:
         'Votre compte est restreint. Certaines actions sont indisponibles.',
       pendingProvider:
@@ -101,6 +104,9 @@ export const workspace = {
       } as Record<string, string>,
       dayUnit: 'd',
       logout: 'Sign out',
+      langAria: 'Choose the language',
+      themeToLight: 'Switch to light mode',
+      themeToDark: 'Switch to dark mode',
       restricted: 'Your account is restricted. Some actions are unavailable.',
       pendingProvider: 'Your provider application awaits approval by a manager.',
       activitiesEyebrow: 'YOUR ACTIVITIES',

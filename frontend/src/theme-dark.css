@@ -1,0 +1,381 @@
+/* ==========================================================================
+   Thème sombre global — appliqué quand html[data-theme='dark']
+   Couvre : connexion, mode démo (client + intervenant), espace de travail.
+   ========================================================================== */
+
+html[data-theme='dark'] body {
+  background: #0a1f16;
+}
+
+/* ---------- Commun : textes et champs ---------- */
+html[data-theme='dark'] .auth-page,
+html[data-theme='dark'] .demo-workspace,
+html[data-theme='dark'] .account-workspace,
+html[data-theme='dark'] .provider-page {
+  color: #e8f2ec;
+}
+
+html[data-theme='dark'] .auth-page {
+  background: linear-gradient(135deg, #0a1f16 0%, #0d2b1f 100%);
+}
+
+html[data-theme='dark'] .demo-workspace {
+  background: #0a1f16;
+}
+
+html[data-theme='dark'] .auth-container,
+html[data-theme='dark'] .form-box {
+  background: #0f2a1e;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme='dark'] .auth-container::after {
+  opacity: 0.9;
+}
+
+html[data-theme='dark'] .form-title {
+  color: #eef6f1;
+}
+
+html[data-theme='dark'] .form-subtitle,
+html[data-theme='dark'] .page-footer,
+html[data-theme='dark'] .demo-entry span {
+  color: rgba(232, 242, 236, 0.6);
+}
+
+html[data-theme='dark'] .role-option {
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #cfe4d8;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+html[data-theme='dark'] .role-option.selected {
+  border-color: #2e8f6f;
+  color: #8fd6b8;
+  background: rgba(0, 106, 78, 0.35);
+}
+
+html[data-theme='dark'] .input-box input,
+html[data-theme='dark'] .file-field input {
+  color: #eef6f1;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme='dark'] .input-box input:focus {
+  border-color: #2e8f6f;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme='dark'] .input-box input::placeholder,
+html[data-theme='dark'] .text-button,
+html[data-theme='dark'] .consent-row,
+html[data-theme='dark'] .file-field {
+  color: rgba(232, 242, 236, 0.6);
+}
+
+html[data-theme='dark'] .file-field input {
+  color: rgba(232, 242, 236, 0.75);
+}
+
+html[data-theme='dark'] .toggle-pass {
+  color: #8fd6b8;
+}
+
+html[data-theme='dark'] .text-button:hover {
+  color: #8fd6b8;
+}
+
+html[data-theme='dark'] .demo-entry {
+  color: #8fd6b8;
+}
+
+/* ---------- Espace de travail (données réelles) ---------- */
+html[data-theme='dark'] .account-header,
+html[data-theme='dark'] .workspace-panel {
+  background: #10261c;
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .account-header p,
+html[data-theme='dark'] .mission-open span,
+html[data-theme='dark'] .workspace-empty {
+  color: rgba(232, 242, 236, 0.62);
+}
+
+html[data-theme='dark'] .workspace-eyebrow {
+  color: #6fd3ac;
+}
+
+html[data-theme='dark'] .mission-card {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme='dark'] .mission-status {
+  background: rgba(255, 206, 0, 0.14);
+  color: #ffce00;
+}
+
+html[data-theme='dark'] .offer-row {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme='dark'] .inline-form label,
+html[data-theme='dark'] .workspace-form label {
+  color: rgba(232, 242, 236, 0.7);
+}
+
+html[data-theme='dark'] .inline-form input,
+html[data-theme='dark'] .inline-form select,
+html[data-theme='dark'] .inline-form textarea,
+html[data-theme='dark'] .workspace-form input,
+html[data-theme='dark'] .workspace-form select,
+html[data-theme='dark'] .workspace-form textarea {
+  color: #eef6f1;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme='dark'] .conversation-messages {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+html[data-theme='dark'] .account-toggles {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme='dark'] .account-toggle-btn {
+  color: rgba(232, 242, 236, 0.7);
+}
+
+html[data-theme='dark'] .account-toggle-btn.active {
+  color: #fff;
+  background: #006a4e;
+}
+
+/* ---------- Mode démo : structure commune ---------- */
+html[data-theme='dark'] .workspace-header {
+  background: rgba(13, 32, 24, 0.92);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme='dark'] .workspace-brand {
+  color: #6fd3ac;
+}
+
+html[data-theme='dark'] .workspace-nav a,
+html[data-theme='dark'] .workspace-nav button {
+  color: #c9ddd1;
+}
+
+html[data-theme='dark'] .workspace-nav a:hover,
+html[data-theme='dark'] .workspace-nav button:hover,
+html[data-theme='dark'] .workspace-nav a.current,
+html[data-theme='dark'] .workspace-nav button.current {
+  color: #ffce00;
+}
+
+html[data-theme='dark'] .workspace-primary {
+  background: linear-gradient(135deg, #ffce00, #d9ad00);
+  color: #1a1408;
+}
+
+html[data-theme='dark'] .workspace-primary:hover {
+  background: linear-gradient(135deg, #ffd633, #e6b800);
+}
+
+html[data-theme='dark'] .workspace-secondary {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #dcebe2;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme='dark'] .workspace-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme='dark'] .workspace-stat,
+html[data-theme='dark'] .workspace-category,
+html[data-theme='dark'] .workspace-mission,
+html[data-theme='dark'] .alert-card,
+html[data-theme='dark'] .escrow-card,
+html[data-theme='dark'] .privacy-notice,
+html[data-theme='dark'] .mission-safety-card,
+html[data-theme='dark'] .request-preview,
+html[data-theme='dark'] .offer-card,
+html[data-theme='dark'] .detail-progress-card,
+html[data-theme='dark'] .provider-mission-card,
+html[data-theme='dark'] .provider-active-work,
+html[data-theme='dark'] .provider-offer-form,
+html[data-theme='dark'] .provider-work-detail,
+html[data-theme='dark'] .provider-selected-mission {
+  background: #122b20;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #e8f2ec;
+}
+
+html[data-theme='dark'] .workspace-stat small,
+html[data-theme='dark'] .workspace-category small,
+html[data-theme='dark'] .mission-location,
+html[data-theme='dark'] .mission-summary,
+html[data-theme='dark'] .progress-caption,
+html[data-theme='dark'] .alert-card small,
+html[data-theme='dark'] .escrow-card p,
+html[data-theme='dark'] .privacy-notice p,
+html[data-theme='dark'] .privacy-notice small,
+html[data-theme='dark'] .mission-safety-card p,
+html[data-theme='dark'] .mission-safety-card li,
+html[data-theme='dark'] .preview-warning,
+html[data-theme='dark'] .offer-message,
+html[data-theme='dark'] .offer-facts small,
+html[data-theme='dark'] .empty-missions span,
+html[data-theme='dark'] .detail-demo-note span,
+html[data-theme='dark'] .provider-mission-description,
+html[data-theme='dark'] .provider-policy p,
+html[data-theme='dark'] .provider-demo-warning,
+html[data-theme='dark'] .provider-inline-notice,
+html[data-theme='dark'] .provider-subtitle {
+  color: rgba(232, 242, 236, 0.62);
+}
+
+html[data-theme='dark'] .workspace-eyebrow,
+html[data-theme='dark'] .provider-eyebrow {
+  color: #6fd3ac;
+}
+
+html[data-theme='dark'] .workspace-section-heading span,
+html[data-theme='dark'] .provider-section-heading > span {
+  color: #ffce00;
+}
+
+html[data-theme='dark'] .workspace-mission-list .mission-action,
+html[data-theme='dark'] .secondary-action {
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #dcebe2;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme='dark'] .mission-field span,
+html[data-theme='dark'] .mission-field label,
+html[data-theme='dark'] .provider-offer-form label,
+html[data-theme='dark'] .provider-offer-form span,
+html[data-theme='dark'] .provider-work-detail p,
+html[data-theme='dark'] .provider-file-name {
+  color: rgba(232, 242, 236, 0.72);
+}
+
+html[data-theme='dark'] .mission-field input,
+html[data-theme='dark'] .mission-field textarea,
+html[data-theme='dark'] .mission-field select,
+html[data-theme='dark'] .mission-search input,
+html[data-theme='dark'] .provider-offer-form input,
+html[data-theme='dark'] .provider-offer-form textarea,
+html[data-theme='dark'] .provider-work-detail input {
+  color: #eef6f1;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme='dark'] .mission-form-notice {
+  color: #ffce00;
+  background: rgba(255, 206, 0, 0.1);
+}
+
+html[data-theme='dark'] .mission-filters button {
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #c9ddd1;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+html[data-theme='dark'] .mission-filters button.selected {
+  color: #1a1408;
+  background: #ffce00;
+  border-color: #ffce00;
+}
+
+html[data-theme='dark'] .mission-status.has-offers {
+  background: rgba(255, 206, 0, 0.16);
+  color: #ffce00;
+}
+
+html[data-theme='dark'] .mission-progress span {
+  background: linear-gradient(90deg, #006a4e, #ffce00);
+}
+
+html[data-theme='dark'] .mission-timeline li {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme='dark'] .offer-select {
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #dcebe2;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme='dark'] .offer-select.selected {
+  color: #1a1408;
+  background: #ffce00;
+  border-color: #ffce00;
+}
+
+html[data-theme='dark'] .offer-demo-notice {
+  color: #ffce00;
+  background: rgba(255, 206, 0, 0.1);
+}
+
+html[data-theme='dark'] .provider-budget strong,
+html[data-theme='dark'] .offer-facts strong {
+  color: #ffce00;
+}
+
+html[data-theme='dark'] .provider-status {
+  background: rgba(255, 206, 0, 0.14);
+  color: #ffce00;
+}
+
+html[data-theme='dark'] .provider-verified {
+  color: #8fd6b8;
+  border-color: rgba(143, 214, 184, 0.4);
+  background: rgba(0, 106, 78, 0.25);
+}
+
+html[data-theme='dark'] .provider-back {
+  color: #8fd6b8;
+}
+
+html[data-theme='dark'] .provider-secondary {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #dcebe2;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme='dark'] .provider-file-picker {
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #dcebe2;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+html[data-theme='dark'] .preview-backdrop {
+  background: rgba(4, 15, 10, 0.7);
+}
+
+/* ---------- Navigation mobile + pied de page démo ---------- */
+html[data-theme='dark'] .workspace-mobile-nav {
+  background: rgba(13, 32, 24, 0.95);
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme='dark'] .workspace-mobile-nav a,
+html[data-theme='dark'] .workspace-mobile-nav button {
+  color: #c9ddd1;
+}
+
+html[data-theme='dark'] .workspace-footer {
+  color: rgba(232, 242, 236, 0.55);
+}
+
+/* ---------- Pages d'erreur déjà gérées dans ErrorPages.css ---------- */

@@ -41,6 +41,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     localStorage.setItem('relais-theme', theme)
+    document.documentElement.dataset.theme = theme
   }, [theme])
 
   return (
