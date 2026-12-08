@@ -387,16 +387,24 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
     }
   }, [])
 
+  const isIos =
+    typeof navigator !== 'undefined' &&
+    /iphone|ipad|ipod/i.test(navigator.userAgent)
+  const [hintOpen, setHintOpen] = useState(isIos)
+
   async function installApp() {
-    if (!installPrompt) return
-    await installPrompt.prompt()
-    const { outcome } = await installPrompt.userChoice
-    if (outcome === 'accepted') setIsInstalled(true)
-    setInstallPrompt(null)
+    if (installPrompt) {
+      await installPrompt.prompt()
+      const { outcome } = await installPrompt.userChoice
+      if (outcome === 'accepted') setIsInstalled(true)
+      setInstallPrompt(null)
+      return
+    }
+    setHintOpen(true)
   }
 
-  const showInstallButton = Boolean(installPrompt) && !isInstalled
-  const showInstallHint = !showInstallButton && !isInstalled
+  const showInstallButton = !isInstalled
+  const showInstallHint = hintOpen && !isInstalled
 
   return (
     <div className="landing" data-theme={theme} lang={lang}>
@@ -495,6 +503,7 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
               </button>
             )}
           </div>
+          {showInstallHint && <p className="lp-install-hint lp-reveal">{t.install.hint}</p>}
           <dl className="lp-stats">
             <div><dt>{t.hero.stat1v}</dt><dd>{t.hero.stat1l}</dd></div>
             <div><dt>{t.hero.stat2v}</dt><dd>{t.hero.stat2l}</dd></div>
