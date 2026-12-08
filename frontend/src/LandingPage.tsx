@@ -513,19 +513,32 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
         <h2 className="lp-section-title lp-reveal">{t.gallery.title}</h2>
         <p className="lp-section-sub lp-reveal">{t.gallery.sub}</p>
         <div className="lp-gallery">
-          {GALLERY_SRCS.map((src, index) => (
-            <figure className="lp-phone lp-reveal" key={src}>
-              <div className="lp-phone-frame">
-                <span className="lp-phone-btn lp-phone-btn--power" aria-hidden="true" />
-                <span className="lp-phone-btn lp-phone-btn--vol-up" aria-hidden="true" />
-                <span className="lp-phone-btn lp-phone-btn--vol-down" aria-hidden="true" />
-                <span className="lp-phone-notch" aria-hidden="true" />
-                <div className="lp-phone-screen">
-                  <img src={src} alt={t.gallery.alts[index]} loading="lazy" />
+          {GALLERY_SRCS.map((src, index) =>
+            index === 1 || index === 2 ? (
+              <figure className="lp-desktop lp-reveal" key={src}>
+                <div className="lp-desktop-frame">
+                  <span className="lp-desktop-camera" aria-hidden="true" />
+                  <div className="lp-desktop-screen">
+                    <img src={src} alt={t.gallery.alts[index]} loading="lazy" />
+                  </div>
+                  <span className="lp-desktop-stand" aria-hidden="true" />
+                  <span className="lp-desktop-base" aria-hidden="true" />
                 </div>
-              </div>
-            </figure>
-          ))}
+              </figure>
+            ) : (
+              <figure className="lp-phone lp-reveal" key={src}>
+                <div className="lp-phone-frame">
+                  <span className="lp-phone-btn lp-phone-btn--power" aria-hidden="true" />
+                  <span className="lp-phone-btn lp-phone-btn--vol-up" aria-hidden="true" />
+                  <span className="lp-phone-btn lp-phone-btn--vol-down" aria-hidden="true" />
+                  <span className="lp-phone-notch" aria-hidden="true" />
+                  <div className="lp-phone-screen">
+                    <img src={src} alt={t.gallery.alts[index]} loading="lazy" />
+                  </div>
+                </div>
+              </figure>
+            ),
+          )}
         </div>
       </section>
 
