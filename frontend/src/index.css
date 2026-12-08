@@ -1,4 +1,5 @@
 :root {
+  scroll-behavior: smooth;
   font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
   color: #263b32;
   background: #f3f7f4;

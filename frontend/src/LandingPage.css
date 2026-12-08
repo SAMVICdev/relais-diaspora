@@ -659,3 +659,168 @@
     display: none;
   }
 }
+
+/* ---------- Bandeau drapeau togolais ---------- */
+.lp-flag-strip {
+  position: relative;
+  height: 6px;
+  background: linear-gradient(
+    90deg,
+    #d21034 0 15%,
+    #006a4e 15% 45%,
+    #ffce00 45% 75%,
+    #006a4e 75% 100%
+  );
+}
+
+.lp-flag-star {
+  position: absolute;
+  left: 7.5%;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #fff;
+  font-size: 9px;
+  line-height: 1;
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Cartes flottantes du hero ---------- */
+.lp-hero-visual {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 380px;
+}
+
+.lp-float-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+  animation: lp-float-card 6s ease-in-out infinite;
+  white-space: nowrap;
+}
+
+.lp-float-card strong {
+  display: block;
+  font-size: 13px;
+}
+
+.lp-float-card small {
+  display: block;
+  font-size: 11px;
+  color: var(--lp-muted);
+}
+
+.lp-float-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  background: rgba(255, 206, 0, 0.18);
+  color: var(--lp-yellow);
+  font-size: 15px;
+}
+
+.lp-float-card--1 {
+  top: 8%;
+  right: 0;
+  animation-delay: -1s;
+}
+
+.lp-float-card--2 {
+  bottom: 18%;
+  left: -4%;
+  animation-delay: -3s;
+}
+
+.lp-float-card--3 {
+  bottom: 4%;
+  right: 6%;
+  animation-delay: -4.5s;
+}
+
+@keyframes lp-float-card {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+/* ---------- Étapes "Comment ça marche" ---------- */
+.lp-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  counter-reset: step;
+}
+
+.lp-step {
+  position: relative;
+  padding: 30px 26px 26px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.lp-step::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--lp-green), var(--lp-yellow), var(--lp-red));
+}
+
+.lp-step:hover {
+  transform: translateY(-5px);
+  border-color: rgba(255, 206, 0, 0.45);
+}
+
+.lp-step-number {
+  display: inline-block;
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--lp-yellow);
+}
+
+.lp-step h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.lp-step p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--lp-muted);
+}
+
+@media (max-width: 860px) {
+  .lp-float-card {
+    display: none;
+  }
+
+  .lp-hero-visual {
+    min-height: 0;
+  }
+}

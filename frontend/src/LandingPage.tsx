@@ -58,6 +58,24 @@ const securityPoints = [
   },
 ]
 
+const steps = [
+  {
+    number: '01',
+    title: 'Publiez votre besoin',
+    text: 'Décrivez la mission, le budget et le délai. Les intervenants qualifiés postulent.',
+  },
+  {
+    number: '02',
+    title: 'Suivez l’exécution',
+    text: 'Étapes validées une à une, preuves photo et chat protégé pour échanger en toute sécurité.',
+  },
+  {
+    number: '03',
+    title: 'Validez et payez',
+    text: 'Code de remise unique, double confirmation puis libération du séquestre.',
+  },
+]
+
 const gallery = [
   { src: '/maquettes/imag3.jpeg', alt: 'Maquette Relais Diaspora — écran principal' },
   { src: '/maquettes/imag10.jpeg', alt: 'Maquette Relais Diaspora — suivi de mission' },
@@ -98,6 +116,7 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
         </a>
         <nav className={`lp-links${menuOpen ? ' lp-links--open' : ''}`} aria-label="Navigation">
           <a href="#fonctionnalites" onClick={() => setMenuOpen(false)}>Fonctionnalités</a>
+          <a href="#parcours" onClick={() => setMenuOpen(false)}>Parcours</a>
           <a href="#securite" onClick={() => setMenuOpen(false)}>Sécurité</a>
           <a href="#maquettes" onClick={() => setMenuOpen(false)}>Maquettes</a>
         </nav>
@@ -119,6 +138,9 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
           </button>
         </div>
       </header>
+      <div className="lp-flag-strip" aria-hidden="true">
+        <span className="lp-flag-star">★</span>
+      </div>
 
       <section className="lp-hero" id="top">
         <div className="lp-hero-bg" aria-hidden="true">
@@ -163,6 +185,27 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
         </div>
         <div className="lp-hero-visual" aria-hidden="true">
           <img src="/logo.jpeg" alt="" className="lp-logo-float" />
+          <div className="lp-float-card lp-float-card--1">
+            <span className="lp-float-icon">✓</span>
+            <div>
+              <strong>Mission vérifiée</strong>
+              <small>Preuve acceptée par le client</small>
+            </div>
+          </div>
+          <div className="lp-float-card lp-float-card--2">
+            <span className="lp-float-icon">🔒</span>
+            <div>
+              <strong>Séquestre sécurisé</strong>
+              <small>Fonds libérés après confirmation</small>
+            </div>
+          </div>
+          <div className="lp-float-card lp-float-card--3">
+            <span className="lp-float-icon">✉</span>
+            <div>
+              <strong>Chat protégé</strong>
+              <small>Aucune coordonnée exposée</small>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -182,6 +225,22 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
               </span>
               <h3>{feature.title}</h3>
               <p>{feature.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="lp-section lp-section--dark" id="parcours">
+        <h2 className="lp-section-title lp-reveal">Comment ça marche</h2>
+        <p className="lp-section-sub lp-reveal">
+          Trois étapes simples, de la demande au paiement sécurisé.
+        </p>
+        <div className="lp-steps">
+          {steps.map((step) => (
+            <article className="lp-step lp-reveal" key={step.number}>
+              <span className="lp-step-number">{step.number}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
             </article>
           ))}
         </div>
