@@ -1,0 +1,138 @@
+# docker-compose.prod.yml — Stack de production pour VPS (Coolify ou Docker classique)
+# Usage : docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# Contrairement au compose de dev :
+#  - frontend = build statique servi par nginx (pas de Vite dev server)
+#  - api = code compilé dans l'image (pas de volume source)
+#  - pas de WAF ModSecurity : le reverse proxy (Coolify/Traefik) gère le HTTPS
+#  - LIVEKIT_TURN_EXTERNAL_TLS=true attendu avec de vrais certificats
+
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: >
+      sh -c "php artisan migrate --force
+      && php artisan config:cache
+      && php artisan route:cache
+      && php artisan serve --host=0.0.0.0 --port=8080"
+    env_file:
+      - .env.production
+    volumes:
+      - private_proofs:/var/www/html/storage/app/private
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app
+      - data
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "php -r \"exit(@file_get_contents('http://127.0.0.1:8080/up') === false ? 1 : 0);\""]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: php artisan queue:work redis --sleep=3 --tries=3
+    env_file:
+      - .env.production
+    volumes:
+      - private_proofs:/var/www/html/storage/app/private
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - app
+      - data
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_API_URL: ${VITE_API_URL}
+    restart: unless-stopped
+    expose:
+      - "80"
+    networks:
+      - edge
+
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    command: ["sh", "/docker/livekit-entrypoint.sh"]
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "3478:3478/udp"
+      - "5349:5349"
+      - "50101-50201:50101-50201/udp"
+    environment:
+      LIVEKIT_API_KEY: "${LIVEKIT_API_KEY}"
+      LIVEKIT_API_SECRET: "${LIVEKIT_API_SECRET}"
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+      LIVEKIT_TURN_ENABLED: "${LIVEKIT_TURN_ENABLED:-true}"
+      LIVEKIT_TURN_DOMAIN: "${LIVEKIT_TURN_DOMAIN}"
+      LIVEKIT_TURN_UDP_PORT: "${LIVEKIT_TURN_UDP_PORT:-3478}"
+      LIVEKIT_TURN_TLS_PORT: "${LIVEKIT_TURN_TLS_PORT:-5349}"
+      LIVEKIT_TURN_EXTERNAL_TLS: "${LIVEKIT_TURN_EXTERNAL_TLS:-true}"
+      LIVEKIT_USE_EXTERNAL_IP: "${LIVEKIT_USE_EXTERNAL_IP:-true}"
+      LIVEKIT_NODE_IP: "${LIVEKIT_NODE_IP:-}"
+    volumes:
+      - ./backend/docker:/docker:ro
+    networks:
+      - edge
+      - app
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - app
+      - data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=${DB_DATABASE}
+      - POSTGRES_USER=${DB_USERNAME}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  edge:
+    driver: bridge
+  app:
+    driver: bridge
+  data:
+    driver: bridge
+    internal: true
+
+volumes:
+  pgdata:
+  private_proofs:
