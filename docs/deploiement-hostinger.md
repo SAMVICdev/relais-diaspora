@@ -25,6 +25,19 @@ https://api.votre-domaine.com      → backend (backend/public → sous-domaine)
 
 ## 2. Frontend (site vitrine + application)
 
+### 2.0 Scripts de déploiement (recommandé)
+
+Deux scripts PowerShell automatisent la préparation :
+
+```powershell
+# 1. Build frontend avec l'URL de l'API → frontend\dist\ prêt à uploader
+.\scripts\build-frontend.ps1 -ApiUrl "https://api.votre-domaine.com/api/v1"
+
+# 2. Archive propre du backend → backend\relais-backend.zip
+#    (sans vendor/, .env, logs — voir section 3)
+.\scripts\package-backend.ps1
+```
+
 ### 2.1 Builder avec la bonne URL d'API
 
 Depuis `frontend/` :
@@ -69,10 +82,13 @@ pour le domaine. Sans HTTPS, le service worker et l'installation PWA ne fonction
 Le backend est **compatible MySQL sans modification de code** (migrations
 100 % portables, pas de fonction PostgreSQL spécifique).
 
-Uploader le contenu de `backend/` **sauf** `vendor/`, `node_modules/`, `.env`,
-`storage/logs/*` vers un dossier hors de `public_html`, par exemple
-`/home/uXXXXXXX/domains/api.votre-domaine.com/` (créer le sous-domaine dans hPanel
-et pointer sa racine sur `backend/public`).
+Utiliser `.\scripts\package-backend.ps1` pour générer
+`backend\relais-backend.zip` : il exclut `vendor/`, `.env` et les logs,
+mais conserve `storage/` et `bootstrap/cache` (requis par Laravel).
+
+Uploader le ZIP puis le dézipper **hors de `public_html`**, par exemple
+dans `/home/uXXXXXXX/domains/api.votre-domaine.com/` (créer le sous-domaine
+dans hPanel et pointer sa racine sur `backend/public`).
 
 ### 3.2 Dépendances et configuration (SSH)
 

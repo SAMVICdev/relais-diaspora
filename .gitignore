@@ -9,3 +9,4 @@
 /frontend/.lighthouseci/
 /backend/vendor/
 /backend/node_modules/
+*.zip
