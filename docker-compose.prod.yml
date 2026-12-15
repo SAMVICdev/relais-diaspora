@@ -70,32 +70,9 @@ services:
     networks:
       - edge
 
-  livekit:
-    image: livekit/livekit-server:latest
-    restart: unless-stopped
-    command: ["sh", "/docker/livekit-entrypoint.sh"]
-    ports:
-      - "7880:7880"
-      - "7881:7881"
-      - "3478:3478/udp"
-      - "5349:5349"
-      - "50101-50201:50101-50201/udp"
-    environment:
-      LIVEKIT_API_KEY: "${LIVEKIT_API_KEY}"
-      LIVEKIT_API_SECRET: "${LIVEKIT_API_SECRET}"
-      LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
-      LIVEKIT_TURN_ENABLED: "${LIVEKIT_TURN_ENABLED:-true}"
-      LIVEKIT_TURN_DOMAIN: "${LIVEKIT_TURN_DOMAIN}"
-      LIVEKIT_TURN_UDP_PORT: "${LIVEKIT_TURN_UDP_PORT:-3478}"
-      LIVEKIT_TURN_TLS_PORT: "${LIVEKIT_TURN_TLS_PORT:-5349}"
-      LIVEKIT_TURN_EXTERNAL_TLS: "${LIVEKIT_TURN_EXTERNAL_TLS:-true}"
-      LIVEKIT_USE_EXTERNAL_IP: "${LIVEKIT_USE_EXTERNAL_IP:-true}"
-      LIVEKIT_NODE_IP: "${LIVEKIT_NODE_IP:-}"
-    volumes:
-      - ./backend/docker:/docker:ro
-    networks:
-      - edge
-      - app
+  # LiveKit (appels audio/vidéo) volontairement exclu du déploiement essentiel.
+  # Pour l'activer plus tard : LiveKit Cloud (wss://...) ou ré-ajouter le service
+  # + ouvrir les ports TCP/UDP 7880/7881/3478/5349/50101-50201 sur le VPS.
 
   redis:
     image: redis:7-alpine
