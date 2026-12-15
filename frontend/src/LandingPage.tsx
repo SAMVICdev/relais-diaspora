@@ -13,7 +13,6 @@ const STRINGS = {
       features: 'Fonctionnalités',
       steps: 'Parcours',
       security: 'Sécurité',
-      gallery: 'Maquettes',
       demo: 'Démo',
       login: 'Se connecter',
       menu: 'Menu',
@@ -150,7 +149,6 @@ const STRINGS = {
       features: 'Features',
       steps: 'How it works',
       security: 'Security',
-      gallery: 'Screenshots',
       demo: 'Demo',
       login: 'Sign in',
       menu: 'Menu',
@@ -417,7 +415,6 @@ export default function LandingPage({ onLogin, onDemo }: LandingPageProps) {
           <a href="#fonctionnalites" onClick={() => setMenuOpen(false)}>{t.nav.features}</a>
           <a href="#parcours" onClick={() => setMenuOpen(false)}>{t.nav.steps}</a>
           <a href="#securite" onClick={() => setMenuOpen(false)}>{t.nav.security}</a>
-          <a href="#maquettes" onClick={() => setMenuOpen(false)}>{t.nav.gallery}</a>
         </nav>
         <div className="lp-nav-actions">
           <div className="lp-toggles" role="group" aria-label="Language and theme">
