@@ -5,7 +5,8 @@ RUN apk add --no-cache icu-libs libpq libzip \
     && docker-php-ext-install intl pdo_pgsql opcache \
     && pecl install redis \
     && docker-php-ext-enable redis \
-    && apk del .build-deps
+    && apk del .build-deps \
+    && printf 'upload_max_filesize=10M\npost_max_size=12M\n' > /usr/local/etc/php/conf.d/uploads.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
