@@ -19,6 +19,8 @@ services:
       && php artisan route:cache
       && php artisan serve --host=0.0.0.0 --port=8080"
     env_file:
+      - path: .env
+        required: false
       - path: .env.production
         required: false
     volumes:
@@ -47,6 +49,8 @@ services:
     restart: unless-stopped
     command: php artisan queue:work redis --sleep=3 --tries=3
     env_file:
+      - path: .env
+        required: false
       - path: .env.production
         required: false
     volumes:
