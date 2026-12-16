@@ -21,6 +21,7 @@
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 12px 40px rgb(19 53 43 / 8%);
+  flex-wrap: wrap;
 }
 
 .account-header h1,
@@ -59,6 +60,8 @@
 
 .workspace-panel-heading {
   margin-bottom: 18px;
+  flex-wrap: wrap;
+  row-gap: 10px;
 }
 
 .mission-list {
@@ -281,20 +284,110 @@
 
 @media (max-width: 760px) {
   .account-workspace {
-    width: min(100% - 20px, 560px);
+    width: min(100% - 20px, 1120px);
     padding-top: 12px;
+  }
+
+  .account-header {
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .account-header h1 {
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+  }
+
+  .account-header-actions {
+    flex-wrap: wrap;
+  }
+
+  .account-toggles {
+    order: 2;
   }
 
   .workspace-columns {
     grid-template-columns: 1fr;
   }
 
-  .account-header,
   .workspace-panel {
     padding: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-panel-heading h2 {
+    font-size: 1.1rem;
+  }
+
+  .workspace-panel-heading > .workspace-secondary {
+    width: 100%;
+  }
+
+  .workspace-form .workspace-primary,
+  .conversation-panel .inline-form .workspace-primary {
+    width: 100%;
+  }
+
+  .offer-row {
+    gap: 8px;
+  }
+
+  .offer-row .workspace-primary {
+    flex: 1 1 100%;
+  }
+
+  .mission-open strong {
+    font-size: 0.95rem;
+  }
+
+  .conversation-messages {
+    max-height: 220px;
+  }
+
+  .workspace-primary,
+  .workspace-secondary {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 420px) {
+  .account-workspace {
+    width: calc(100% - 16px);
   }
 
   .account-header {
-    align-items: flex-start;
+    padding: 14px;
+  }
+
+  .account-header-actions {
+    width: 100%;
+  }
+
+  .account-header-actions .workspace-secondary {
+    flex: 1;
+  }
+
+  .workspace-panel {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .inline-form {
+    grid-template-columns: 1fr;
+  }
+
+  .inline-form .workspace-primary,
+  .inline-form .workspace-secondary {
+    width: 100%;
+  }
+
+  .mission-actions .inline-form {
+    grid-template-columns: 1fr;
+  }
+
+  .offer-row {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
