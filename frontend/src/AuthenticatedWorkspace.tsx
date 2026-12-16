@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import './DemoWorkspace.css'
 import './AuthenticatedWorkspace.css'
 import { useI18n, type Strings } from './i18n.tsx'
 import { cacheMissions, readCachedMissions } from './missionCache'
@@ -481,6 +482,28 @@ export default function AuthenticatedWorkspace({
   const roleLabel = user.role === 'CLIENT' ? ws.roleClient : user.role === 'PROVIDER' ? ws.roleProvider : ws.roleAdmin
   const typeLabel = (value: string) => ws.typeLabels[value] ?? value
 
+  const pendingOffersCount = visibleMissions.reduce((total, mission) => {
+    const relevant = isProvider
+      ? mission.offers.filter((offer) => offer.provider_id === user.id)
+      : mission.offers
+    return total + relevant.filter((offer) => offer.status === 'PENDING').length
+  }, 0)
+
+  const escrowTotal = visibleMissions.reduce((total, mission) => {
+    return mission.escrow_status === 'HELD' || mission.escrow_status === 'RELEASE_PENDING'
+      ? total + mission.amount_xof
+      : total
+  }, 0)
+
+  const STATUS_PROGRESS: Record<string, number> = {
+    DRAFT: 10, PUBLISHED: 25, IN_PROGRESS: 50, PROOF_SUBMITTED: 75, DISPUTED: 60, VALIDATED: 90, CLOSED: 100,
+  }
+  const progressOf = (status: string) => STATUS_PROGRESS[status] ?? 0
+  const activeDoneSteps = activeMission ? activeMission.steps.filter((step) => step.status === 'COMPLETED').length : 0
+  const activeStepsProgress = activeMission && activeMission.steps.length > 0
+    ? Math.round((activeDoneSteps / activeMission.steps.length) * 100)
+    : 0
+
   return (
     <main className="account-workspace">
       <header className="account-header">
@@ -536,8 +559,29 @@ export default function AuthenticatedWorkspace({
       {pageError && <p className="workspace-alert" role="alert">{pageError}</p>}
       {notice && <p className="workspace-notice" role="status">{notice}</p>}
 
-      <div className="workspace-columns">
-        <section className="workspace-panel">
+      <section className="workspace-stats" aria-label={ws.statsAria}>
+        <article className="workspace-stat balance-stat">
+          <span>{ws.statEscrow}</span>
+          <strong>{formatXof(escrowTotal)}</strong>
+          <small>{ws.statEscrowSub}</small>
+          <span className="stat-icon" aria-hidden="true">▣</span>
+        </article>
+        <article className="workspace-stat offers-stat">
+          <span>{ws.statOffers}</span>
+          <strong>{pendingOffersCount}</strong>
+          <small>{ws.statOffersSub}</small>
+          <span className="stat-icon" aria-hidden="true">✉</span>
+        </article>
+        <article className="workspace-stat privacy-stat">
+          <span>{ws.statMissions}</span>
+          <strong>{visibleMissions.length}</strong>
+          <small>{ws.statMissionsSub}</small>
+          <span className="stat-icon" aria-hidden="true">✓</span>
+        </article>
+      </section>
+
+      <div className="workspace-lower">
+        <section className="workspace-panel ws-missions-panel">
           <div className="workspace-panel-heading">
             <div>
               <p className="workspace-eyebrow">{ws.activitiesEyebrow}</p>
@@ -552,76 +596,116 @@ export default function AuthenticatedWorkspace({
             <p className="workspace-empty">{ws.empty}</p>
           )}
 
-          <div className="mission-list">
-            {visibleMissions.map((mission) => (
-              <article className="mission-card" key={mission.id}>
-                <button className="mission-open" type="button" onClick={() => void loadMission(mission)}>
-                  <span className="mission-status">{mission.status.replaceAll('_', ' ')}</span>
-                  <strong>{mission.title}</strong>
-                  <span>{typeLabel(mission.mission_type)} · {formatXof(mission.amount_xof)}</span>
-                  <span>{ws.offersCount(mission.offers.length)}</span>
-                </button>
-                {isProvider && mission.status === 'PUBLISHED' && (
-                  <form className="inline-form" onSubmit={(event) => void submitOffer(event, mission)}>
-                    <label>
-                      {ws.offerPrice}
-                      <input min="1" onChange={(event) => setOfferAmount(event.target.value)} required type="number" value={offerAmount} />
-                    </label>
-                    <label>
-                      {ws.offerDays}
-                      <input min="1" onChange={(event) => setOfferDays(event.target.value)} required type="number" value={offerDays} />
-                    </label>
-                    <button className="workspace-primary" disabled={busy || user.is_restricted} type="submit">{ws.sendOffer}</button>
-                  </form>
-                )}
-                {isClient && mission.status === 'PUBLISHED' && mission.offers.map((offer) => (
-                  <div className="offer-row" key={offer.id}>
-                    <span>{offer.provider_name} · {formatXof(offer.proposed_amount_xof)} · {offer.estimated_days} {ws.dayUnit}</span>
-                    <button
-                      className="workspace-primary"
-                      disabled={busy || user.is_restricted || offer.status !== 'PENDING'}
-                      onClick={() => void acceptOffer(mission, offer)}
-                      type="button"
+          <div className="workspace-mission-list">
+            {visibleMissions.map((mission) => {
+              const progress = progressOf(mission.status)
+              const hasPendingOffers = mission.offers.some((offer) => offer.status === 'PENDING')
+              return (
+                <article className="workspace-mission ws-mission-card" key={mission.id}>
+                  <div className="mission-copy">
+                    <p className="mission-location">{typeLabel(mission.mission_type)} · {ws.offersCount(mission.offers.length)}</p>
+                    <div className="mission-title-row">
+                      <h3>{mission.title}</h3>
+                      <span className={hasPendingOffers ? 'mission-status has-offers' : 'mission-status'}>
+                        {mission.status.replaceAll('_', ' ')}
+                      </span>
+                    </div>
+                    <p className="mission-summary ws-clamp">{mission.description}</p>
+                    <strong className="mission-amount">{formatXof(mission.amount_xof)}</strong>
+                    <div
+                      aria-label={mission.title}
+                      aria-valuemax={100}
+                      aria-valuemin={0}
+                      aria-valuenow={progress}
+                      className="mission-progress"
+                      role="progressbar"
                     >
-                      {ws.accept}
-                    </button>
+                      <span style={{ width: `${progress}%` }} />
+                    </div>
+                    <small className="progress-caption">{progress}%</small>
                   </div>
-                ))}
-              </article>
-            ))}
+                  <button className="mission-action" type="button" onClick={() => void loadMission(mission)}>
+                    {ws.openMission} →
+                  </button>
+                  {(isProvider && mission.status === 'PUBLISHED') || (isClient && mission.status === 'PUBLISHED' && mission.offers.length > 0) ? (
+                    <div className="ws-mission-extra">
+                      {isProvider && mission.status === 'PUBLISHED' && (
+                        <form className="inline-form" onSubmit={(event) => void submitOffer(event, mission)}>
+                          <label>
+                            {ws.offerPrice}
+                            <input min="1" onChange={(event) => setOfferAmount(event.target.value)} required type="number" value={offerAmount} />
+                          </label>
+                          <label>
+                            {ws.offerDays}
+                            <input min="1" onChange={(event) => setOfferDays(event.target.value)} required type="number" value={offerDays} />
+                          </label>
+                          <button className="workspace-primary" disabled={busy || user.is_restricted} type="submit">{ws.sendOffer}</button>
+                        </form>
+                      )}
+                      {isClient && mission.status === 'PUBLISHED' && mission.offers.map((offer) => (
+                        <div className="offer-row" key={offer.id}>
+                          <span>{offer.provider_name} · {formatXof(offer.proposed_amount_xof)} · {offer.estimated_days} {ws.dayUnit}</span>
+                          <button
+                            className="workspace-primary"
+                            disabled={busy || user.is_restricted || offer.status !== 'PENDING'}
+                            onClick={() => void acceptOffer(mission, offer)}
+                            type="button"
+                          >
+                            {ws.accept}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </article>
+              )
+            })}
           </div>
         </section>
 
-        {isClient && (
-          <section className="workspace-panel">
-            <p className="workspace-eyebrow">{ws.newNeedEyebrow}</p>
-            <h2>{ws.newNeedTitle}</h2>
-            <form className="workspace-form" onSubmit={(event) => void createMission(event)}>
-              <label>
-                {ws.fieldType}
-                <select onChange={(event) => setMissionType(event.target.value)} value={missionType}>
-                  <option value="ERRANDS">{ws.typeErrands}</option>
-                  <option value="SERVICES">{ws.typeServices}</option>
-                  <option value="VACANT_HOME">{ws.typeHome}</option>
-                  <option value="CONSTRUCTION">{ws.typeConstruction}</option>
-                </select>
-              </label>
-              <label>
-                {ws.fieldTitle}
-                <input maxLength={255} onChange={(event) => setTitle(event.target.value)} required value={title} />
-              </label>
-              <label>
-                {ws.fieldDescription}
-                <textarea maxLength={5000} onChange={(event) => setDescription(event.target.value)} required rows={4} value={description} />
-              </label>
-              <label>
-                {ws.fieldBudget}
-                <input min="1" onChange={(event) => setAmount(event.target.value)} required type="number" value={amount} />
-              </label>
-              <button className="workspace-primary" disabled={busy || user.is_restricted} type="submit">{ws.publish}</button>
-            </form>
+        <aside className="workspace-sidebar">
+          {isClient && (
+            <section className="workspace-panel ws-new-need">
+              <p className="workspace-eyebrow">{ws.newNeedEyebrow}</p>
+              <h2>{ws.newNeedTitle}</h2>
+              <form className="workspace-form" onSubmit={(event) => void createMission(event)}>
+                <label>
+                  {ws.fieldType}
+                  <select onChange={(event) => setMissionType(event.target.value)} value={missionType}>
+                    <option value="ERRANDS">{ws.typeErrands}</option>
+                    <option value="SERVICES">{ws.typeServices}</option>
+                    <option value="VACANT_HOME">{ws.typeHome}</option>
+                    <option value="CONSTRUCTION">{ws.typeConstruction}</option>
+                  </select>
+                </label>
+                <label>
+                  {ws.fieldTitle}
+                  <input maxLength={255} onChange={(event) => setTitle(event.target.value)} required value={title} />
+                </label>
+                <label>
+                  {ws.fieldDescription}
+                  <textarea maxLength={5000} onChange={(event) => setDescription(event.target.value)} required rows={4} value={description} />
+                </label>
+                <label>
+                  {ws.fieldBudget}
+                  <input min="1" onChange={(event) => setAmount(event.target.value)} required type="number" value={amount} />
+                </label>
+                <button className="workspace-primary" disabled={busy || user.is_restricted} type="submit">{ws.publish}</button>
+              </form>
+            </section>
+          )}
+
+          <section className="escrow-card">
+            <h3><span aria-hidden="true">▣</span>{ws.escrowCardTitle}</h3>
+            <p>{ws.escrowCardText(formatXof(escrowTotal))}</p>
           </section>
-        )}
+
+          <aside className="privacy-notice">
+            <strong>✓ {ws.privacyTitle}</strong>
+            <p>{ws.footer}</p>
+            <small>{ws.privacyNote}</small>
+          </aside>
+        </aside>
       </div>
 
       {activeMission && (
@@ -638,6 +722,23 @@ export default function AuthenticatedWorkspace({
             {ws.budgetLabel} : {formatXof(activeMission.amount_xof)}
             {activeMission.escrow_status ? ` · ${ws.escrowLabel} : ${activeMission.escrow_status}` : ''}
           </p>
+
+          {activeMission.steps.length > 0 && (
+            <>
+              <h3 className="ws-steps-title">{ws.stepsTitle}</h3>
+              <div
+                aria-label={ws.stepsTitle}
+                aria-valuemax={100}
+                aria-valuemin={0}
+                aria-valuenow={activeStepsProgress}
+                className="mission-progress"
+                role="progressbar"
+              >
+                <span style={{ width: `${activeStepsProgress}%` }} />
+              </div>
+              <small className="progress-caption">{ws.stepsProgress(activeDoneSteps, activeMission.steps.length)}</small>
+            </>
+          )}
 
           {(isAssignedProvider || isAdmin) && (
             <div className="mission-actions">

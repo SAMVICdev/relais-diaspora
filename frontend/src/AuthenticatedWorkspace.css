@@ -391,3 +391,81 @@
     align-items: stretch;
   }
 }
+
+/* Demo-inspired real workspace layout */
+.workspace-stats {
+  margin-bottom: 24px;
+}
+
+.workspace-lower {
+  margin-bottom: 24px;
+}
+
+.ws-mission-card {
+  flex-wrap: wrap;
+}
+
+.ws-mission-card .mission-copy {
+  flex: 1 1 320px;
+}
+
+.ws-mission-extra {
+  display: grid;
+  flex: 0 0 100%;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #eef3ef;
+}
+
+.ws-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ws-steps-title {
+  margin: 18px 0 10px;
+  color: #24382e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mission-detail .mission-progress {
+  max-width: 460px;
+}
+
+.mission-detail .progress-caption {
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.workspace-sidebar .privacy-notice {
+  margin-top: 0;
+}
+
+.workspace-sidebar .escrow-card {
+  min-height: 0;
+}
+
+@media (max-width: 760px) {
+  .workspace-stats {
+    margin-bottom: 18px;
+  }
+
+  .workspace-lower {
+    margin-bottom: 18px;
+  }
+
+  .ws-mission-card .mission-copy {
+    flex-basis: 100%;
+  }
+
+  .ws-mission-extra .inline-form {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-mission-extra .inline-form .workspace-primary {
+    width: 100%;
+  }
+}

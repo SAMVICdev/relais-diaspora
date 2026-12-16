@@ -61,6 +61,21 @@ export const workspace = {
       send: 'Envoyer',
       footer:
         'Les paiements sont simulés en XOF. Aucun argent réel n’est transféré.',
+      statsAria: 'Statistiques de votre espace',
+      statMissions: 'Demandes',
+      statMissionsSub: 'visibles pour vous',
+      statOffers: 'Offres',
+      statOffersSub: 'en attente de réponse',
+      statEscrow: 'En séquestre',
+      statEscrowSub: 'paiements simulés',
+      openMission: 'Ouvrir',
+      escrowCardTitle: 'Séquestre & paiements',
+      escrowCardText: (total: string) =>
+        `Montant actuellement en séquestre : ${total}. Les fonds sont libérés après validation de la remise.`,
+      privacyTitle: 'Confidentialité',
+      privacyNote: 'Données protégées · Session chiffrée',
+      stepsTitle: 'Étapes de la mission',
+      stepsProgress: (done: number, total: number) => `${done}/${total} terminée(s)`,
       api: {
         unreachable:
           'Impossible de joindre l’API. Vérifie que le backend est démarré.',
@@ -148,6 +163,21 @@ export const workspace = {
       yourMessage: 'Your message',
       send: 'Send',
       footer: 'Payments are simulated in XOF. No real money is transferred.',
+      statsAria: 'Your workspace statistics',
+      statMissions: 'Requests',
+      statMissionsSub: 'visible to you',
+      statOffers: 'Offers',
+      statOffersSub: 'awaiting a response',
+      statEscrow: 'In escrow',
+      statEscrowSub: 'simulated payments',
+      openMission: 'Open',
+      escrowCardTitle: 'Escrow & payments',
+      escrowCardText: (total: string) =>
+        `Amount currently held in escrow: ${total}. Funds are released after handover validation.`,
+      privacyTitle: 'Privacy',
+      privacyNote: 'Protected data · Encrypted session',
+      stepsTitle: 'Mission steps',
+      stepsProgress: (done: number, total: number) => `${done}/${total} completed`,
       api: {
         unreachable: 'Unable to reach the API. Check that the backend is running.',
         badFormat: 'The server responded in an unexpected format.',
