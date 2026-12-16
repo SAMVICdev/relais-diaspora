@@ -119,7 +119,7 @@ class AuthController extends Controller
             'id' => (string) $user->id,
             'display_name' => (string) ($user->display_name ?: 'Membre'),
             'role' => $user->role->value,
-            'is_restricted' => $user->is_restricted,
+            'is_restricted' => (bool) $user->is_restricted,
             'provider_status' => $user->provider_status,
         ];
     }
